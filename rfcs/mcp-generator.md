@@ -4,6 +4,7 @@
 - **Authors:** TBD
 - **Created:** 2026-12-03
 - **Discussion:** TBD
+- **Vision:** [Forge product vision](./forge-product-vision.md)
 - **Related:** [The existing Forge MCP target](https://github.com/cloudflare/forge/blob/main/rfcs/mcp.md)
 - **Companion:** [Portable MCP application framework](./mcp-framework.md)
 

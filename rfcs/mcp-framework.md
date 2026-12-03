@@ -4,6 +4,7 @@
 - **Authors:** TBD
 - **Created:** 2026-12-03
 - **Discussion:** TBD
+- **Vision:** [Forge product vision](./forge-product-vision.md)
 - **Related:** [Forge MCP generator and OpenAPI tool artifacts](./mcp-generator.md)
 - **Naming:** The final project name and npm scope are unresolved. Examples use
   `@scope/mcp` as a non-publishable placeholder.
