@@ -1,14 +1,16 @@
-# Cloudflare MCP Framework
+# Portable MCP application framework
 
 - **Status:** Draft
 - **Authors:** TBD
 - **Created:** 2026-12-03
 - **Discussion:** TBD
 - **Related:** [Forge MCP generator and OpenAPI tool artifacts](./mcp-generator.md)
+- **Naming:** The final project name and npm scope are unresolved. Examples use
+  `@scope/mcp` as a non-publishable placeholder.
 
 ## Summary
 
-This RFC proposes `@cloudflare/mcp`, an application framework for building MCP
+This RFC proposes a vendor-neutral application framework for building MCP
 servers in TypeScript.
 
 The framework works on Cloudflare Workers out of the box while keeping its core
@@ -30,12 +32,12 @@ The product boundary is:
 ```text
 handwritten tools --------------------+
                                       |
-other generators ---------------------+--> @cloudflare/mcp
+other generators ---------------------+--> MCP framework
                                       |    framework and adapters
 Forge-generated tool documents -------+
 ```
 
-`@cloudflare/mcp` owns the tool model and its runtime semantics. Forge is one
+The framework owns the tool model and its runtime semantics. Forge is one
 optional producer of compatible tool documents.
 
 ## Goals
@@ -71,18 +73,18 @@ optional producer of compatible tool documents.
 The initial implementation ships one package:
 
 ```text
-@cloudflare/mcp
+@scope/mcp
 ```
 
 It exposes explicit subpaths:
 
 ```ts
-import { composeTools, createMcpApplication, defineTool, loadToolDocument } from '@cloudflare/mcp';
+import { composeTools, createMcpApplication, defineTool, loadToolDocument } from '@scope/mcp';
 
-import { createWorkersAdapters, createWorkersEntrypoints } from '@cloudflare/mcp/workers';
+import { createWorkersAdapters, createWorkersEntrypoints } from '@scope/mcp/workers';
 
-import { createNodeHosts } from '@cloudflare/mcp/node';
-import { createTestRuntime } from '@cloudflare/mcp/testing';
+import { createNodeHosts } from '@scope/mcp/node';
+import { createTestRuntime } from '@scope/mcp/testing';
 ```
 
 The root contains only the portable tool model, application runtime, official
@@ -120,7 +122,7 @@ The format is usable without Forge:
 
 ```json
 {
-  "$schema": "https://example.com/cloudflare-mcp/tool-document.schema.json",
+  "$schema": "https://example.com/mcp-framework/tool-document.schema.json",
   "formatVersion": "1.0",
   "documentId": "inventory-tools",
   "documentDigest": "sha256:...",
@@ -425,7 +427,8 @@ claiming SSRF prevention.
 The framework initializer creates a complete Workers project:
 
 ```sh
-npm create cloudflare-mcp
+# Placeholder until the project and CLI are named.
+npx <framework-cli> create
 ```
 
 The generated project includes:

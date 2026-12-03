@@ -5,7 +5,7 @@
 - **Created:** 2026-12-03
 - **Discussion:** TBD
 - **Related:** [The existing Forge MCP target](https://github.com/cloudflare/forge/blob/main/rfcs/mcp.md)
-- **Companion:** [Cloudflare MCP Framework](./cloudflare-mcp-framework.md)
+- **Companion:** [Portable MCP application framework](./mcp-framework.md)
 
 ## Summary
 
@@ -22,10 +22,10 @@ into a deterministic, regenerable tool-artifact generator:
    it selects is an integration choice rather than part of Forge's generator
    core.
 
-Forge and `@cloudflare/mcp` are separate projects. Forge remains usable without
+Forge and the framework are separate projects. Forge remains usable without
 the framework, and the framework remains usable without Forge. When used
 together, Forge emits the public tool-document format defined by the companion
-[Cloudflare MCP Framework RFC](./cloudflare-mcp-framework.md).
+[MCP framework RFC](./mcp-framework.md).
 
 ## Decision
 
@@ -36,7 +36,7 @@ OpenAPI
   -> Forge parse, normalize, lint, and generate
   -> portable JSON tool document plus declarations
   -> any compatible consumer
-       `-> optionally @cloudflare/mcp
+       `-> optionally the MCP framework
 ```
 
 Forge owns how OpenAPI becomes a tool artifact. A consuming framework owns tool
@@ -45,7 +45,7 @@ deployment.
 
 ## Independence requirements
 
-Forge must be useful without `@cloudflare/mcp`:
+Forge must be useful without the framework:
 
 - The generated JSON is documented and inspectable.
 - Generation does not execute or import the framework.
@@ -54,7 +54,7 @@ Forge must be useful without `@cloudflare/mcp`:
 - The MCP target can be disabled or omitted without changing Forge's other
   behavior.
 
-`@cloudflare/mcp` must be useful without Forge:
+The framework must be useful without Forge:
 
 - Developers can define every tool by hand.
 - The framework does not import Forge.
@@ -76,7 +76,7 @@ framework format, while the framework has no Forge-specific branch.
 - Provide stable identities for handwritten customization and contract diffs.
 - Regenerate without overwriting application-owned code.
 - Detect MCP-facing breaking changes between generated artifacts.
-- Work well with `@cloudflare/mcp` without requiring it.
+- Work well with the companion framework without requiring it.
 
 ## Non-goals
 
@@ -112,13 +112,14 @@ forge mcp init --input openapi.json --out product-mcp
 
 `forge mcp init` is integration convenience, not the only way to use either
 project. It creates a starter project, performs the first generation, and adds a
-regeneration command. A runtime profile may select `@cloudflare/mcp`, but the
+regeneration command. A runtime profile may select the companion framework, but the
 generator remains capable of emitting artifacts without that runtime.
 
 The companion framework has its own initializer for handwritten servers:
 
 ```sh
-npm create cloudflare-mcp
+# Placeholder until the framework and CLI are named.
+npx <framework-cli> create
 ```
 
 To prevent duplicated templates, Forge should invoke a documented framework
@@ -172,11 +173,11 @@ control system.
 
 ## Tool-document format
 
-When targeting `@cloudflare/mcp`, Forge emits the framework-owned public format:
+When targeting the companion framework, Forge emits its public format:
 
 ```json
 {
-  "$schema": "https://example.com/cloudflare-mcp/tool-document.schema.json",
+  "$schema": "https://example.com/mcp-framework/tool-document.schema.json",
   "formatVersion": "1.0",
   "documentId": "square-openapi",
   "documentDigest": "sha256:...",
@@ -394,12 +395,12 @@ Raw extensions are not copied wholesale. The target defines an allowlist and a
 namespaced escape hatch with size limits so private data or unbounded documents
 do not leak into generated tool descriptions.
 
-## Composition with `@cloudflare/mcp`
+## Composition with the MCP framework
 
 The companion framework can load generated artifacts:
 
 ```ts
-import { composeTools, loadGeneratedTools } from '@cloudflare/mcp';
+import { composeTools, loadGeneratedTools } from '@scope/mcp';
 import document from './generated/tools.json' with { type: 'json' };
 import type { GeneratedToolRegistry } from './generated/tools.generated.js';
 
@@ -418,7 +419,7 @@ export const tools = composeTools(generated)
   .build();
 ```
 
-The composition API belongs to `@cloudflare/mcp`; Forge only supplies stable
+The composition API belongs to the framework; Forge only supplies stable
 identities and types that make generated selections precise.
 
 Another consumer may load `tools.json` without using that API.
@@ -431,7 +432,7 @@ Another consumer may load `tools.json` without using that API.
 {
   "sourceDigest": "sha256:...",
   "documentDigest": "sha256:...",
-  "targetFormat": "cloudflare-mcp@1.0",
+  "targetFormat": "mcp-framework@1.0",
   "emitted": [],
   "customRequired": [],
   "excluded": [],
@@ -539,7 +540,7 @@ The first stable JSON target must demonstrate:
 
 - Finalize stable-ID precedence and alias behavior.
 - Emit complete declarations and matching document digests.
-- Add typed integration tests with `@cloudflare/mcp`.
+- Add typed integration tests with the companion framework.
 
 ### Phase 3: regeneration and initialization
 
@@ -565,6 +566,6 @@ The first stable JSON target must demonstrate:
    generation profile?
 7. Does the first release emit a tiny typed loader, or only JSON plus a
    declaration?
-8. Should the initializer pin Forge and `@cloudflare/mcp` exactly or use tested
+8. Should the initializer pin Forge and the framework exactly or use tested
    compatibility ranges?
 9. Where are cross-repository conformance fixtures published and versioned?
