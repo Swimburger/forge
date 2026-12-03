@@ -5,6 +5,8 @@
 - **Created:** 2026-12-03
 - **Discussion:** TBD
 - **Demo:** [Forge MCP north-star demo](./forge-mcp-demo.md)
+- **Related:** [Forge project toolchains and reproducible generation](./forge-project-toolchains.md)
+- **Related:** [Forge repository generation sidecars](./forge-repository-sidecars.md)
 - **Related:** [Forge MCP generator and OpenAPI tool artifacts](./mcp-generator.md)
 - **Related:** [Portable MCP application framework](./mcp-framework.md)
 

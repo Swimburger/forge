@@ -6,6 +6,8 @@
 - **Discussion:** TBD
 - **Vision:** [Forge product vision](./forge-product-vision.md)
 - **Related:** [The existing Forge MCP target](https://github.com/cloudflare/forge/blob/main/rfcs/mcp.md)
+- **Related:** [Forge project toolchains and reproducible generation](./forge-project-toolchains.md)
+- **Related:** [Forge repository generation sidecars](./forge-repository-sidecars.md)
 - **Companion:** [Portable MCP application framework](./mcp-framework.md)
 
 ## Summary
