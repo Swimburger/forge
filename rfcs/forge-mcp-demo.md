@@ -57,6 +57,30 @@ Developers should be able to see the generated configuration and understand
 which inputs and products Forge manages. The demo should feel ambitious without
 looking magical or opaque.
 
+### Compose onboarding from commands
+
+`forge init` is immediate and non-interactive. It creates `forge.yml` without
+asking for a project name, sources, targets, or confirmation. Sources and
+product targets remain visible operations:
+
+```text
+forge source add <source...>
+forge cli init
+forge mcp init
+```
+
+This keeps the project model legible to developers and gives agents stable
+primitives to compose. Interactive prompts belong in commands where the answer
+changes a product, such as MCP configuration or deployment.
+
+Each completed command prints a short `Next:` section with one to three exact,
+copyable commands. The first suggestion is the recommended path. A future
+structured-output mode should expose the same suggestions as data for agents.
+The demo never recommends a help-only command that it cannot execute.
+
+A future product may offer `forge init --guided` as a convenience that composes
+the same source and product commands. It is not part of this demo.
+
 ## Act one: the developer
 
 ### 1. Initialize the Forge project
@@ -70,7 +94,10 @@ forge init
 Forge creates the project configuration and explains what it added:
 
 ```text
-Created forge.yml
+✓ Created forge.yml
+
+Next:
+  forge source add <source...>
 ```
 
 The demo opens the small generated configuration so the audience can see that
@@ -103,7 +130,9 @@ Products
 ```
 
 Documentation is mentioned here and not demonstrated later. The rest of the
-demo focuses on CLI generation briefly and MCP in depth.
+demo focuses on CLI generation briefly and MCP in depth. The help text is a
+vision surface: commands shown there do not need an implementation unless the
+scripted demo invokes them.
 
 ### 2. Add a mixed API portfolio
 
@@ -131,6 +160,10 @@ Added 9 API descriptions
 2 AsyncAPI
 1 OpenRPC
 1 GraphQL
+
+Next:
+  forge inspect
+  forge lint
 ```
 
 The output is static for the demo. The point is that Forge is the product
@@ -161,7 +194,8 @@ GraphQL fields 38
 Products
   None configured
 
-Run `forge lint` to validate the source portfolio.
+Next:
+  forge lint
 ```
 
 `forge inspect` is valuable in the demo because it makes the common Forge
@@ -186,7 +220,9 @@ Some findings include a quick fix:
   4 suggestions
 
 8 findings can be fixed automatically.
-Run `forge lint --fix` to apply safe fixes.
+
+Next:
+  forge lint --fix
 ```
 
 The developer runs:
@@ -197,6 +233,16 @@ forge lint --fix
 
 Forge applies the available fixes and leaves the findings that require product
 judgment. The demo shows a concise diff for one repaired description.
+
+The result ends with the available product targets:
+
+```text
+✓ Fixed 8 findings
+
+Next:
+  forge cli init
+  forge mcp init
+```
 
 This step establishes that Forge improves its inputs instead of blindly
 generating from them.
@@ -209,6 +255,9 @@ The developer initializes the CLI product and runs it:
 forge cli init
 forge cli run
 ```
+
+`forge cli init` recommends `forge cli run`; the scripted terminal proceeds
+immediately so the two commands feel like one short beat.
 
 Forge generates the CLI on the first run and immediately opens a representative
 catalog command. The presenter exits and runs it again, producing one quick
@@ -236,6 +285,9 @@ Initialized Example Store MCP
 32 tools
 6 toolsets
 4 resources
+
+Next:
+  forge mcp serve --inspect
 ```
 
 The MCP product intentionally exposes fewer tools than the total number of API
@@ -260,44 +312,10 @@ can:
 This is the MCP equivalent of the CLI development loop. The inspector should
 show provenance and configuration so the generation remains understandable.
 
-### 8. Watch the complete product
+### 8. Show one change across every product
 
-The developer starts the continuous Forge development loop:
-
-```sh
-forge watch
-```
-
-Forge watches the project configuration and all nine source descriptions. When
-one changes, it validates the affected source and regenerates every configured
-product that depends on it.
-
-```text
-Watching forge.yml and 9 API descriptions
-
-Products
-  cli    ready
-  mcp    ready
-```
-
-`forge watch` is global because a source change can affect every configured
-product at the same time. A product-specific development command such as
-`forge mcp serve` can watch and rebuild its own target automatically without
-requiring a separate `forge mcp watch` concept.
-
-### 9. Show one change across every product
-
-While Forge is watching, the developer changes one source operation or its
-overlay. Forge reports the affected products and regenerates them:
-
-```text
-Changed catalog.searchProducts
-
-cli    regenerated
-mcp    regenerated
-```
-
-The developer then asks for the semantic change report:
+The developer changes one source operation or its overlay, then asks for the
+semantic change report:
 
 ```sh
 forge diff
@@ -313,13 +331,16 @@ CLI    Adds `--waterproof`
 MCP    Adds `waterproof` to `search_products`
 
 No breaking changes detected.
+
+Next:
+  forge mcp deploy
 ```
 
-`forge watch` demonstrates the fast development loop. `forge diff` explains the
-meaning of the change and supports review or CI. Together they show that Forge
-does more than rerun a collection of generators.
+`forge diff` explains the meaning of the change and supports review or CI. The
+help text suggests that `forge watch` could later provide continuous
+regeneration, but the demo binary does not implement or invoke it.
 
-### 10. Deploy the MCP server
+### 9. Deploy the MCP server
 
 ```sh
 forge mcp deploy
@@ -343,6 +364,9 @@ Endpoint   https://mcp.example.com
 Tools      32 across 6 toolsets
 Access     Public catalog, read-only
 Status     Healthy
+
+Next:
+  claude mcp add example-store https://mcp.example.com
 ```
 
 The deployment story emphasizes Cloudflare's integrated performance, security,
@@ -462,14 +486,188 @@ The narrated demo should emphasize these commands:
 - `forge cli init` and `forge cli run`: briefly establish the larger Forge
   product.
 - `forge mcp init`: creates and generates the MCP product.
-- `forge watch`: every product stays current during development.
 - `forge mcp serve --inspect`: MCP generation remains inspectable.
 - `forge diff`: one change is understood across every surface.
 - `forge mcp deploy`: Cloudflare provides the complete deployment path.
 
-Commands such as authentication management, cleanup, migration, environment
-management, logs, rollback, and diagnostics may belong in the eventual product,
-but showing them tomorrow would dilute the main story.
+`forge watch`, `forge docs init`, and `forge docs serve` appear in help but are
+not implemented for the demo. Commands such as authentication management,
+cleanup, migration, environment management, logs, rollback, and diagnostics may
+belong in the eventual product, but showing them tomorrow would dilute the main
+story.
+
+## Implementation plan
+
+### Build a separate demo binary
+
+The demo uses a completely new `forge` binary. It does not import, wrap, or
+modify the existing Forge CLI or Rust crates. Its behavior is designed for this
+scripted presentation and must not be mistaken for a prototype implementation
+of the production architecture.
+
+The fastest implementation is a standalone Node.js application written in
+plain JavaScript modules. A representative dependency set is:
+
+- `commander` for the implemented command hierarchy;
+- `@clack/prompts` for prompts, spinners, and task progress;
+- `picocolors` for terminal styling;
+- `cli-table3` for inventories and diffs;
+- `boxen` for result summaries;
+- `open` for launching the local inspector.
+
+The demo does not need Rust, a TypeScript build, or a dependency on this
+monorepo. It should run from an isolated project with its own package lock and a
+local `forge` executable placed first on `PATH` in the presentation shell. This
+avoids replacing or shadowing a real Forge installation outside the demo
+environment.
+
+### Implement only the scripted commands
+
+The binary implements only commands invoked during the presentation:
+
+```text
+forge --help
+forge init
+forge source add <source...>
+forge inspect
+forge lint
+forge lint --fix
+forge cli init
+forge cli run
+forge mcp init
+forge mcp serve --inspect
+forge diff
+forge mcp deploy
+```
+
+The custom help screen also shows aspirational commands:
+
+```text
+forge watch
+forge docs init
+forge docs serve
+```
+
+Those commands have no handlers in the demo binary. The help screen is
+handwritten instead of being generated from registered commands, allowing it to
+describe the product vision without requiring unused implementation. Invoking
+an unimplemented command can fall through to the command parser's ordinary
+unknown-command error.
+
+### Drive scenes from canned state
+
+The CLI performs almost no parsing or generation. It stores enough hidden state
+to keep the scripted sequence coherent:
+
+```json
+{
+  "initialized": true,
+  "sourcesAdded": true,
+  "lintFixed": true,
+  "cliInitialized": true,
+  "cliCached": true,
+  "mcpInitialized": true,
+  "deployed": false
+}
+```
+
+The state lives under a demo-only directory such as `.forge-demo/state.json`.
+It enables a few convincing transitions:
+
+- `forge init` creates the visible `forge.yml`;
+- `forge source add` records the nine known source paths;
+- `forge lint --fix` changes the result of the next lint scene;
+- the first `forge cli run` shows generation and the second uses a cached build;
+- `forge mcp init` makes the serve and deploy scenes available;
+- `forge mcp deploy` records the prepared deployment result.
+
+The visible `forge.yml` and source fixtures are real files, but the CLI does not
+need to parse them. Outputs are selected from the known scenario and current
+demo state.
+
+### Treat commands as deterministic scenes
+
+Each command renders a prepared sequence of tasks and a final result. Animation
+should make the CLI feel responsive rather than delay the presenter. Individual
+tasks should generally complete in 200 to 600 milliseconds.
+
+The renderer supports three speeds:
+
+```text
+FORGE_DEMO_SPEED=normal
+FORGE_DEMO_SPEED=fast
+FORGE_DEMO_SPEED=instant
+```
+
+`normal` is used on stage, `fast` for rehearsal, and `instant` for automated
+verification. All command output, counts, hashes, URLs, and diagnostics remain
+deterministic.
+
+### Use a restrained visual system
+
+The CLI uses one consistent visual language:
+
+- a Forge accent color;
+- green success, yellow warning, and red error states;
+- compact progress indicators and tables;
+- a boxed deployment result;
+- a small wordmark in the help output.
+
+Large ASCII art, long spinner sequences, and gratuitous gradients should be
+avoided. The interface should look polished because its hierarchy, transitions,
+and copy are good.
+
+### Provide a static MCP inspector
+
+`forge mcp serve --inspect` starts a small local HTTP server and opens a static
+inspector page. The page uses fixture data for:
+
+- 32 tools and six toolsets;
+- source provenance;
+- input and output schemas;
+- an outbound HTTP request preview;
+- a successful `search_products` call.
+
+The inspector does not need to implement the complete MCP protocol. It needs to
+support only the interactions performed during the demo. The CLI process keeps
+running until the presenter exits it, then shuts down the local server.
+
+### Simulate deployment
+
+`forge mcp deploy` uses real interactive prompts and simulated Cloudflare
+activity. It makes no Cloudflare API calls and does not run `cf` or Wrangler.
+After the prepared progress sequence, it prints a stable demo endpoint and
+deployment summary.
+
+If the final Claude conversation uses a real endpoint, that endpoint is
+deployed before the presentation and contains only fixture data. The demo
+command reports the prepared URL rather than creating it live.
+
+### Make reset and recovery reliable
+
+The demo project includes a reset script outside the public command surface. It
+restores `forge.yml`, the source fixtures, hidden state, cache state, and any
+prepared change used by `forge diff`.
+
+The presentation runbook records every command in order. A second terminal is
+prepared at the next major scene, and a screen recording is available as a
+fallback. No live step depends on a package download, network request, login,
+or production deployment.
+
+### Build in presentation order
+
+Implementation follows the run of show:
+
+1. command parser, custom help, visual primitives, and speed control;
+2. demo state and reset script;
+3. `init`, `source add`, `inspect`, and lint scenes;
+4. CLI initialization, run, and cache scenes;
+5. MCP initialization and the static inspector;
+6. diff and deployment scenes;
+7. rehearsal, instant-mode verification, and fallback recording.
+
+The implementation is complete when the scripted presentation can run from a
+fresh reset without network access and produce the same result every time.
 
 ## Optional later acts
 
