@@ -4,42 +4,35 @@
 > a customer announcement without review and written approval from Square and
 > the appropriate Cloudflare teams.
 
-> **Related announcements:** Learn how
-> [Forge MCP turns OpenAPI into MCP integrations](./02-announcing-forge-mcp.md)
-> and how
-> [`@cloudflare/mcp` provides the application lifecycle](./01-announcing-cloudflare-mcp.md)
-> used by Square.
-
 # How Square uses Forge MCP to bring storefronts to AI agents
 
-Square's APIs give sellers access to the systems that run a storefront:
-catalog, inventory, orders, customers, and payments. Square is using Forge MCP
-and the Cloudflare MCP Framework to make those capabilities available to AI agents through
-one MCP application.
+A seller should not need to know which catalog, inventory, and orders endpoints
+answer a straightforward question: “Which of my products are running low, and
+did any of them appear in recent orders?”
 
-Forge keeps the integration aligned with Square's API specs. The MCP framework
-connects its tools to seller identity, delegated Square authorization, durable
-state, and events. Square runs the application on Cloudflare Workers, with D1,
-Queues, secrets, schedules, logs, and traces supplied through bindings.
+Square is using Forge MCP and the Cloudflare MCP Framework to make storefront
+capabilities available to AI agents through one MCP application. Forge keeps the
+integration aligned with Square's API specs. The framework connects its tools to
+seller identity, delegated Square authorization, durable state, and events.
 
-The result is not a copy of every Square endpoint. It is a storefront surface
+The result is not a copy of every Square endpoint. It is a storefront interface
 organized around the questions sellers ask and the actions they authorize.
+
+> **Also in this series:** Read the
+> [Forge MCP announcement](./02-announcing-forge-mcp.md) and the
+> [Cloudflare MCP Framework announcement](./01-announcing-cloudflare-mcp.md).
 
 ## Start with the seller's question
 
-A seller might ask:
+A seller might ask an agent:
 
 - Which products are running low?
 - Did any of them appear in recent orders?
-- Is a particular variation available at this location?
+- Is this variation available at a particular location?
 - What changed since I last checked?
 
-Answering those questions requires current catalog, inventory, and order data.
-It also requires clear boundaries: which Square account is connected, which
-tools the MCP client may call, and which actions need the seller's confirmation.
-
-Square exposes a small set of storefront-oriented tools rather than asking an
-agent to navigate its entire API surface:
+Square exposes storefront-oriented tools for answering those questions, rather
+than asking an agent to navigate the entire API surface:
 
 ```text
 search_products
@@ -47,36 +40,37 @@ check_inventory
 list_orders
 ```
 
-The agent can combine those tools into a useful answer while each call still
-maps to a documented Square operation and its OAuth requirements.
+The agent can combine the tools into a useful answer while every call still maps
+to a documented Square operation and its OAuth requirements. A write remains a
+separate decision: changing inventory or acting on an order can require explicit
+seller confirmation.
 
-## Build the integration from Square's API specs
+This distinction lets the application be helpful without giving an agent broad,
+implicit authority over a merchant's business.
 
-Square already maintains API specs for the services behind the storefront.
-Forge MCP registers those sources as one project, checks them, and creates the
-MCP integration from the information they contain: operation schemas, HTTP
-mappings, authentication requirements, and relevant event definitions.
+## Keep the storefront interface aligned
 
-Square keeps product decisions outside the generated directory. Handwritten
-TypeScript selects the operations to expose, gives them seller-facing names,
-adds Square OAuth account mapping, and normalizes Square webhooks. Regeneration
-can replace the generated integration without overwriting that policy.
+Square maintains API specs for the services behind the storefront. Forge MCP
+registers those sources as one project, checks them, and creates the integration
+boundary from the operation schemas, HTTP mappings, authentication requirements,
+and relevant event definitions they contain.
 
-When an API changes, `forge diff` reports both the source change and its effect
-on the storefront tools. Reviewers can see a renamed tool, changed schema, or
-new OAuth requirement before the integration is deployed.
+Square keeps its product choices in application code. Handwritten TypeScript
+selects the operations to expose, gives them seller-facing names, maps connected
+Square accounts, and normalizes incoming Square events. Regeneration can replace
+the generated integration without overwriting that policy.
 
-Square also verifies the generated MCP integration against a deterministic mock
-of the Square API. `forge mcp verify` uses the official Inspector to discover a
-tool, call it through the MCP server, reach the mock API, and validate the
-structured result. The mock keeps test data stable without shortening the
-execution path.
+When an API changes, `forge diff` shows the effect on the storefront interface.
+Reviewers can see a renamed tool, changed input, or new OAuth requirement before
+it reaches sellers.
 
-This is the same practical workflow described in the
-[Forge MCP announcement](./02-announcing-forge-mcp.md): inspect, lint,
-initialize, run, diff, and deploy.
+Before deployment, Square verifies the generated integration against a
+deterministic mock of the Square API. `forge mcp verify` discovers and calls a
+tool through the running MCP server, reaches the mock API over HTTP, and checks
+the structured result. Stable test data makes the verification repeatable
+without shortening the path that will execute in production.
 
-## Keep MCP identity and Square access separate
+## Connect every request to the right seller
 
 An MCP request crosses two authorization boundaries. The client's MCP token
 identifies the principal calling the storefront application. A separate Square
@@ -84,93 +78,69 @@ credential grants access to one seller's Square account.
 
 ![MCP clients call @cloudflare/mcp, which separately authenticates to your API across two trust boundaries.](./assets/01-announcing-cloudflare-mcp/request-path.svg?v=20261204-1)
 
-For every tool call, the application authenticates the MCP principal,
-authorizes the tool, resolves the connected seller and Square grant, retrieves
-the corresponding credential, and authenticates the request to Square. An MCP
-token is never forwarded to Square or treated as a Square credential.
+For each tool call, the application authenticates the MCP principal, authorizes
+the tool, resolves the connected seller and Square grant, and authenticates the
+request to Square. The MCP token is never forwarded to Square or treated as a
+Square credential.
 
-The durable grant can be renewed, revoked, or given different scopes without
-changing the MCP client's identity. If `check_inventory` needs a scope the
-connected account does not have, the application returns a reauthorization
-outcome instead of silently broadening access.
+That separation matters when a connection is renewed, revoked, or granted new
+scopes. If `check_inventory` requires access the connected account does not
+have, the application can ask the seller to reconnect instead of silently
+broadening its authority. Even a read-only stock check runs through the seller's
+explicit Square connection—not a credential embedded in a prompt or shared
+across merchants.
 
-This distinction applies even to a read-only question. When an agent checks a
-T-shirt's stock, it does so through that seller's connection—not through a
-credential embedded in a prompt, checked into code, or shared across merchants.
+## Respond when the storefront changes
 
-## Let Square events start the conversation
+The useful moment for an agent may begin with an event rather than a question. A
+new order can indicate that a popular variation is running low before the seller
+thinks to check it.
 
-A new order or inventory change can tell the seller what needs attention before
-they ask. Square sends those notifications to the application through
-webhooks.
+Square sends order and inventory notifications to the application through
+webhooks. The application verifies the Square signature, rejects replays,
+normalizes the payload, and persists the occurrence before making it available
+to authorized MCP subscribers:
 
-A Square webhook is an input to the storefront application. Before it becomes
-an MCP event, the application verifies the Square signature, rejects replays,
-normalizes the payload, and persists the occurrence. The framework then handles
-the durable publication and delivery lifecycle:
+```text
+Square webhook
+  -> verify signature and reject replays
+  -> normalize and persist the occurrence
+  -> authorize MCP subscribers
+  -> signed callback or cursor-based pull
+```
 
-![A Square webhook is verified and normalized, committed as occurrence and outbox records, published through a queue, and delivered to authorized MCP subscribers.](./assets/01-announcing-cloudflare-mcp/events-pipeline-v4.svg)
+The event provides timely context; it does not bypass the normal tool path. An
+order event can prompt the agent to check current orders and inventory. Any
+follow-up action still uses the connected seller account and the same
+authorization and confirmation policy as a seller-initiated request.
 
-Square owns the provider-specific parts: signature verification and the mapping
-from fields such as merchant ID, event type, timestamp, and payload into the
-application's event model. `@cloudflare/mcp` owns subscriptions, the outbox,
-queue delivery, authorization checks, retries, signed callbacks, and cursor
-pull.
+`@cloudflare/mcp` supplies subscriptions, durable delivery, retries, replay,
+signed callbacks, and cursor-based pull. Square owns the Square-specific
+verification and the mapping into its storefront event model.
 
-An event provides context; it does not bypass the normal tool path. An order
-event can wake the agent to report that a popular variation may be running low.
-The agent then calls the authorized inventory and order tools to retrieve the
-current state. A later inventory adjustment remains a separate write decision
-and can require seller confirmation.
+## Run the complete path on Workers
 
-## Run the durable workflow on Workers
+Square runs the storefront MCP application on Cloudflare Workers. Framework
+bindings connect it to durable storage, secrets, scheduled recovery, logs, and
+traces without putting infrastructure credentials in application code.
 
-Square runs the storefront MCP application on Cloudflare Workers. The request
-handler is only one part of that deployment: seller grants and occurrences need
-durable storage, event delivery needs a queue, pending outbox work needs
-scheduled recovery, and the complete path needs logs and traces.
+That infrastructure keeps seller grants and event occurrences outside an
+individual Worker isolate and allows interrupted webhook processing to resume.
+The deployment plan also identifies the exact MCP build whose end-to-end
+verification passed before production resources change.
 
-![The MCP Framework on Workers connects through bindings to D1, Queues, secrets, scheduled handlers, logs, traces, and the Workers runtime.](./assets/01-announcing-cloudflare-mcp/workers-topology-v3.svg)
-
-The `@cloudflare/mcp/workers` adapter connects the framework to those services
-through bindings. The application does not carry database passwords or
-Cloudflare API tokens to use D1 and Queues. A webhook can persist an occurrence
-and return while queue consumers deliver it independently; scheduled recovery
-republishes outbox work left pending after an interrupted publication. The
-deployment plan identifies the exact MCP build whose end-to-end verification
-passed before production resources are changed.
-
-Square's tools, seller policy, OAuth mapping, and webhook normalization do not
-depend on Workers. They use the framework's portable interfaces. Another host
-could supply SQL, a broker, a scheduler, a credential vault, and observability
-adapters with the required transaction and retry behavior.
-
-## Keep each layer responsible for one kind of change
-
-The separation gives Square four clear ownership boundaries:
-
-- **Square application code** chooses the storefront tools, maps seller
-  accounts, defines authorization policy, and normalizes Square events.
-- **Forge MCP** parses and checks the API specs, generates the integration, and
-  reports product-level changes.
-- **`@cloudflare/mcp`** handles the official SDK lifecycle, grants,
-  confirmations, subscriptions, and durable event delivery.
-- **The Workers adapter** supplies the entrypoints and Cloudflare service
-  bindings used by the deployment.
-
-Square can evolve an API by regenerating its integration, change seller policy
-in handwritten application code, and update runtime behavior through the
-framework dependency. Those changes remain separate in code review.
+The application remains portable: its storefront tools, seller policy, Square
+OAuth mapping, and webhook normalization use the framework's platform-neutral
+interfaces. Workers provides the ready-to-use adapter Square chose to run them.
 
 ## From storefront APIs to seller workflows
 
-Forge MCP and `@cloudflare/mcp` let Square build on the API contracts it already
-operates without reducing the customer experience to a generated list of
-endpoints. Sellers get an agent that can answer questions using current
-business data, respond to order and inventory events, and act through the
-Square account they explicitly connected.
+Together, Forge MCP and the Cloudflare MCP Framework let Square turn API
+contracts it already operates into an interface centered on seller work. An
+agent can answer questions using current business data, respond when orders or
+inventory change, and act only through the Square account the seller connected.
 
-Read the [Forge MCP announcement](./02-announcing-forge-mcp.md) for the complete
-spec-to-product workflow, or the
-[`@cloudflare/mcp` announcement](./01-announcing-cloudflare-mcp.md) for the
-application model behind Square's storefront server.
+Read how [Forge MCP takes an integration from API specs through verification and
+deployment](./02-announcing-forge-mcp.md), or explore the
+[`@cloudflare/mcp` application model](./01-announcing-cloudflare-mcp.md) behind
+the storefront server.

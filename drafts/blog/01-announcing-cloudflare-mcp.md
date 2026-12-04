@@ -4,62 +4,51 @@
 
 ![An MCP application framework connects agents to tools, authentication, events, and upstream APIs while keeping its infrastructure replaceable.](./assets/01-announcing-cloudflare-mcp/hero.svg?v=20261204-1)
 
-> **Related announcements:** See how
-> [Forge turns OpenAPI into MCP integrations](./02-announcing-forge-mcp.md),
-> then read
-> [how Square uses both products to bring storefronts to AI agents](./03-square-customer-proof.md).
-
-The official Model Context Protocol SDK gives developers the protocol primitives
-to expose tools, resources, and prompts. A useful MCP server needs more than a
-protocol handler. It needs to authenticate the client, authorize each action,
-resolve credentials for upstream services, retain grants and subscriptions,
-process asynchronous work, deliver events, retry failures, and explain what
-happened when something goes wrong.
+The official Model Context Protocol SDK provides the protocol primitives for
+exposing tools, resources, and prompts. But the useful part of an MCP
+application often begins after a tool is registered: authenticating the client,
+connecting it to an upstream account, authorizing each action, retaining state,
+and responding to events that arrive after the original request has ended.
 
 Today we are announcing `@cloudflare/mcp`, an application framework for building
-those servers in TypeScript.
-
-The framework builds on the official MCP SDK. It does not replace or hide it.
-It supplies the application lifecycle and infrastructure contracts around the
-SDK, with a complete adapter for Cloudflare Workers and a portable core designed
-for Web Standard runtimes.
+that layer in TypeScript. It builds on the official MCP SDK rather than replacing
+or hiding it. The portable core uses Web Standard APIs, and an opt-in Workers
+adapter supplies a complete Cloudflare deployment path.
 
 [Square is using Forge MCP and `@cloudflare/mcp`](./03-square-customer-proof.md)
-to bring catalog, inventory, and order workflows to AI agents. Its storefront
-application connects MCP identity to delegated seller authorization, Square's
-APIs, and durable order and inventory events.
+to connect storefront tools to seller identity, delegated Square authorization,
+and order and inventory events.
 
-## Tools are the beginning of an MCP application
+> **Also in this series:** See how
+> [Forge turns OpenAPI into MCP integrations](./02-announcing-forge-mcp.md),
+> then read
+> [how Square brings storefront workflows to AI agents](./03-square-customer-proof.md).
+
+## An MCP server is part of an application
 
 A small MCP server can register a function and return a result. A production
-server usually sits between three systems with different identities and
-lifecycles:
+server usually sits between systems with different identities and lifecycles.
+
+Consider Square's storefront MCP server. An agent presents an MCP access token,
+while the seller has separately connected and authorized a Square account. A
+tool call must authenticate the agent, identify the seller it represents,
+authorize the operation, resolve that seller's Square grant, and authenticate
+the request to Square.
 
 ![MCP clients call @cloudflare/mcp, which separately authenticates to your API across two trust boundaries.](./assets/01-announcing-cloudflare-mcp/request-path.svg?v=20261204-1)
 
-Consider Square's storefront MCP server. The agent presents an MCP access token.
-The seller has separately connected and authorized a Square account. A tool call
-must authenticate the agent, determine which seller and tenant it represents,
-authorize the requested operation, find that seller's Square grant, retrieve the
-corresponding credential, and authenticate the request to Square.
+The MCP token is not the credential for the upstream API. Keeping the two
+relationships separate lets an application revoke a connection, request new
+scopes, or switch accounts without changing the MCP client's identity.
 
-The MCP token is not the upstream credential. Treating it as one creates a
-confused-deputy problem and makes revocation, scope changes, and account
-switching difficult to reason about.
+`@cloudflare/mcp` provides typed lifecycle contracts for client authentication,
+tool authorization, confirmation, upstream grants, and request authentication.
+Applications supply their business policy; the framework provides consistent
+outcomes and durable records around it.
 
-`@cloudflare/mcp` models these steps separately:
+## Compose the interface in application code
 
-![The framework authentication pipeline separates client authentication, tool authorization, confirmation, grant resolution, and upstream request authentication.](./assets/01-announcing-cloudflare-mcp/auth-pipeline.svg?v=20261204-1)
-
-Each stage has a typed contract. Applications provide their business policy;
-the framework provides the lifecycle, failure types, and durable records. An
-insufficient MCP scope, a missing upstream grant, a required confirmation, and
-an expired upstream credential are different outcomes, not one generic
-authorization error.
-
-## Define tools by hand or load them from a document
-
-Tools can be defined directly in ordinary TypeScript:
+Tools can be defined directly in TypeScript or loaded from a versioned document:
 
 ```ts
 import { composeTools, defineTool } from '@cloudflare/mcp';
@@ -77,168 +66,81 @@ const checkInventory = defineTool({
 export const tools = composeTools([checkInventory]).build();
 ```
 
-Applications can also load a versioned JSON tool document emitted by a
-compatible generator. The document carries schemas and execution metadata. The
-framework owns its validation and execution semantics; the producer does not
-ship a private runtime inside every generated directory.
+Generated and handwritten tools use the same composition API. An application
+can remove an internal operation, rename a generated tool, intercept a request,
+replace an implementation, or add a handwritten workflow without editing
+generated files.
 
-Loaded and handwritten tools use the same composition API. A developer can
-remove an internal operation, rename a generated tool, intercept a request,
-replace one implementation, or add a handwritten tool without editing generated
-files:
-
-```ts
-const tools = composeTools(generated)
-  .remove('inventory.internalOperation')
-  .rename('inventory.batchChange', 'adjust_inventory')
-  .intercept('inventory.batchChange', {
-    request: attachIdempotencyKey,
-    result: redactInventoryResult,
-  })
-  .add(previewAdjustment)
-  .build();
-```
-
-Stable application IDs keep those choices attached to the intended operation
-when a tool document is regenerated. MCP-visible names remain a separate public
-contract. Square can regenerate integrations as its APIs change while keeping
-storefront-facing tool names and application policy in handwritten TypeScript.
-
-## Connect OpenAPI to MCP with Forge MCP
-
-[Forge MCP](./02-announcing-forge-mcp.md) connects OpenAPI and other API specs to
-`@cloudflare/mcp`. It keeps the MCP integration aligned as those APIs evolve,
-while the framework runs the resulting application.
-
-Starting from specs a team already maintains, Forge can shape the tools agents
-call and carry forward useful context about authentication, webhooks, and
-events. Teams can regenerate the integration when an API changes, review the
-result, and keep their application-specific policy and customization in normal
+[Forge MCP](./02-announcing-forge-mcp.md) creates compatible integration
+documents from OpenAPI and other API specs. Teams can regenerate those documents
+as an API evolves while keeping product choices and policy in ordinary
 TypeScript.
-
-Square uses that workflow to keep storefront tools aligned with its catalog,
-inventory, and orders APIs without generating the surrounding MCP application.
-
-OpenAPI is the most familiar starting point, but it is not the limit. Other
-supported formats can contribute parts of the integration when they describe
-capabilities OpenAPI does not.
 
 ![Forge brings OpenAPI, GraphQL, AsyncAPI, and OpenRPC through parsing, linting, versioning, generation, end-to-end verification, and deployment to produce MCP integrations, CLIs, and documentation.](./assets/01-announcing-cloudflare-mcp/forge-flow-v5.gif)
 
-Read the [full Forge MCP announcement](./02-announcing-forge-mcp.md) for the
-complete workflow and support for formats beyond OpenAPI.
+The framework does not require Forge. Applications can define every capability
+by hand, and other generators can target the same documented format.
 
-Generation is followed by target verification. `forge mcp verify` runs a
-representative call through the generated MCP server and a deterministic mock
-API, validating the request mapping and structured response before the
-application is deployed. This tests the target's execution path, not only its
-generated files.
+## Events continue after the request
 
-## Events need durable state
+Grants, confirmations, subscriptions, event occurrences, and delivery attempts
+live longer than a request or runtime isolate. The framework gives them a
+durable lifecycle.
 
-MCP applications are not stateless just because a Streamable HTTP request can
-be handled without a session. Grants, confirmations, subscriptions,
-occurrences, delivery attempts, and deduplication records live longer than a
-request or runtime isolate.
-
-MCP Events makes that distinction especially important. Square notifies the
-storefront application about orders and inventory changes through webhooks.
-Those payloads are not ready to deliver to MCP subscribers as-is. The
-application must verify Square's signature, prevent replays, normalize the
-payload, persist an occurrence, find authorized subscriptions, and deliver a
-signed callback. It must also survive duplicate queue messages and a process
-stopping between a database commit and queue publication.
-
-The framework implements that lifecycle around application-owned verification
-and normalization:
+For the Square storefront application, a webhook is verified, normalized, and
+persisted before it is made available to authorized MCP subscribers. The same
+model can accept events through a Cloudflare Queue, Kafka consumer, Pub/Sub
+subscription, or custom adapter. How an event enters the application remains
+separate from how MCP clients receive it.
 
 ![An upstream webhook is verified and normalized, committed as occurrence and outbox records, published through a queue, and delivered to authorized MCP subscribers.](./assets/01-announcing-cloudflare-mcp/events-pipeline-v4.svg)
 
-The transactional outbox matters. Persisting the occurrence and intending to
-publish work happen in one transaction. A scheduled recovery pass republishes
-outbox records that were not marked as dispatched. Consumers claim deliveries
-idempotently because duplicate publication is expected.
-
-Callback delivery also has a security boundary. The default policy requires
-HTTPS, verifies callback ownership, restricts redirects, rejects forbidden
-destinations, signs requests using Standard Webhooks, and records every
-attempt. An application publishes a normalized occurrence once. The framework
-makes it available through signed webhook delivery and cursor-based pull, so
-application code does not implement or choose between two delivery systems.
+Applications define provider-specific verification and normalization. The
+framework handles subscriptions, deduplication, retries, authorization, and
+delivery through signed webhooks or cursor-based pull. An application publishes
+one normalized occurrence instead of implementing separate delivery systems.
 
 ## Portable by design. Ready for Workers.
 
-`@cloudflare/mcp` separates the application from its infrastructure. The
-portable package uses Web Standard APIs and defines explicit interfaces for
-storage, queues, secrets, scheduling, HTTP, and observability. Applications can
-self-host those interfaces, and other cloud providers can publish adapter
-packages without forking the framework.
+`@cloudflare/mcp` separates application behavior from infrastructure through
+interfaces for storage, asynchronous work, secrets, scheduling, HTTP, and
+observability. Applications can self-host those interfaces, and other cloud
+providers can publish their own adapters without forking the framework.
 
-The Cloudflare implementation is an opt-in subpath:
+Cloudflare Workers is an explicit platform choice:
 
 ```ts
 import { createMcpApplication } from '@cloudflare/mcp';
-import { createWorkersAdapters, createWorkersEntrypoints } from '@cloudflare/mcp/workers';
+import {
+  createWorkersAdapters,
+  createWorkersEntrypoints,
+} from '@cloudflare/mcp/workers';
 ```
-
-On Workers, that adapter supplies the infrastructure behind the same
-application model:
 
 ![The MCP Framework on Workers connects through bindings to D1, Queues, secrets, scheduled handlers, logs, traces, and the Workers runtime.](./assets/01-announcing-cloudflare-mcp/workers-topology-v3.svg)
 
-Bindings give the Worker direct access to D1, Queues, secrets, scheduled
-handlers, logs, and traces. The application does not need database passwords or
-Cloudflare API tokens to reach those services. D1 persists framework state,
-Queues move delivery work outside the request path, and a scheduled handler
-recovers pending outbox records. Square uses this topology to keep seller grants,
-storefront events, and delivery work outside individual Worker isolates.
+On Workers, bindings connect the framework to D1, Queues, secrets, scheduled
+handlers, logs, and traces without putting infrastructure credentials in the
+application. The same tool composition, authorization policy, grants, and event
+model can run with another adapter on another host.
 
-Portability does not erase platform differences. Each adapter must document
-its transaction, retry, consistency, credential, and observability guarantees.
-Moving an application to another host replaces the entrypoint, adapter, and
-deployment configuration—not its tools, authentication policy, grants, or
-event model.
+The official SDK remains available inside the application. Developers can
+register resources, prompts, and experimental SDK capabilities directly on its
+`McpServer`; the framework supplies the lifecycle around it rather than a new
+protocol abstraction.
 
-## The official SDK remains available
+## Build the application behind the tools
 
-`createMcpApplication` constructs an official `McpServer`, registers composed
-tools, and then gives the application a configuration hook:
+The Cloudflare MCP Framework makes the parts surrounding an MCP server explicit:
+the interface agents use, the accounts users connect, the policy applied to each
+action, and the work that continues asynchronously.
 
-```ts
-const application = createMcpApplication({
-  tools,
-  configureServer(server, context) {
-    server.registerResource(/* ... */);
-    server.registerPrompt(/* ... */);
-    registerExperimentalCapability(server, context);
-  },
-});
-```
+Start with a portable application and deterministic local adapters. Add
+`--platform workers` when the application should run on Cloudflare. Before
+deployment, exercise its tools against a mock upstream API so the same execution
+path that will run in production has already been tested.
 
-Resources, prompts, and experimental SDK capabilities do not need framework
-wrappers. Transport lifecycle remains the host adapter's responsibility. The
-Workers default is stateless Streamable HTTP; applications that require
-sessions must select a durable session repository instead of depending on
-isolate memory.
-
-## Build the application behind the MCP server
-
-`@cloudflare/mcp` handles the application lifecycle around the official
-protocol handler. The application keeps ownership of tool composition,
-authorization policy, upstream delegation, and event normalization. The
-framework supplies the repeated machinery for grants, confirmations, durable
-state, delivery, and host integration.
-
-The initializer creates a portable application with deterministic local
-adapters. Its verification path can execute tools against a mock upstream API
-before any infrastructure exists. `--platform workers` adds the Worker
-entrypoint, D1 migrations, Queue bindings, scheduled recovery, and
-observability configuration. Initialization stays local; a separate
-provisioning command reports and performs external resource changes. Changing
-hosts replaces the adapter and deployment files rather than the application
-core.
-
-Next, see how [Forge MCP turns OpenAPI and other API specs into this application
-model](./02-announcing-forge-mcp.md), then read the
-[Square customer story](./03-square-customer-proof.md) to see delegated seller
-authorization, storefront tool calls, and order events working together.
+Next, see the complete
+[Forge MCP spec-to-deployment workflow](./02-announcing-forge-mcp.md), or read
+the [Square customer story](./03-square-customer-proof.md) to see these pieces
+working together for a storefront.

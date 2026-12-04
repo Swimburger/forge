@@ -2,32 +2,30 @@
 
 # Turn OpenAPI into MCP integrations with Forge MCP
 
-> **Related announcements:** Read how
-> [`@cloudflare/mcp` provides the application lifecycle](./01-announcing-cloudflare-mcp.md),
-> then see
-> [how Square uses Forge MCP for agent-ready storefronts](./03-square-customer-proof.md).
+Teams rarely start an MCP project with a blank page. They already have API specs
+that describe operations, schemas, authentication, and events. The challenge is
+turning those contracts into a coherent interface for agents, keeping it aligned
+as the APIs change, and proving it works before deployment.
 
-Teams rarely start an MCP project with a blank page. They already have API
-specs that describe operations, schemas, authentication, and sometimes events.
-The difficult part is turning that material into a coherent interface for
-agents—and keeping it current as the APIs change.
-
-Today we are introducing Forge MCP. It brings OpenAPI and other API specs into
-one project, checks them before generation, creates the MCP integration, and
-shows how a source change affects the tools agents use. It also runs generated
-targets end to end before they are deployed.
+Today we are introducing Forge MCP. It brings API specs into one project, checks
+them, creates the MCP integration, shows how source changes affect the tools
+agents use, and verifies the real execution path before deploying it.
 
 [Square uses Forge MCP](./03-square-customer-proof.md) to keep storefront tools
 aligned with its catalog, inventory, and orders APIs while retaining seller
 policy and Square-specific behavior in application code.
 
+> **Also in this series:** Read how
+> [`@cloudflare/mcp` provides the application lifecycle](./01-announcing-cloudflare-mcp.md),
+> then see
+> [how Square uses both products for agent-ready storefronts](./03-square-customer-proof.md).
+
 ![Forge accepts OpenAPI, GraphQL, AsyncAPI, and OpenRPC; then parses, lints, versions, generates, verifies, and deploys MCP, CLI, and documentation products.](./assets/01-announcing-cloudflare-mcp/forge-flow-v5.gif)
 
-## One project for the complete API surface
+## Bring the API surface into one project
 
-A product can span several OpenAPI files, a GraphQL schema, event definitions
-in AsyncAPI, and RPC methods in OpenRPC. Forge registers those sources as one
-project:
+A product can span several OpenAPI files, a GraphQL schema, event definitions in
+AsyncAPI, and RPC methods in OpenRPC. Forge registers those sources together:
 
 ```sh
 forge init
@@ -39,65 +37,59 @@ forge source add \
   specs/storefront.graphql
 ```
 
-`forge inspect` then shows the operations, events, methods, and fields Forge can
-work with before a product is generated. It also reports overlaps or unresolved
-references across the portfolio.
-
-OpenAPI is the clearest starting point because it usually carries the HTTP
-operation, schemas, and security requirements needed for a tool. Other formats
-contribute what they describe reliably. Forge does not guess when a spec is
-silent about authorization, event semantics, or application policy.
-
-## Check the inputs before generating from them
-
-Generation should not hide problems in an API spec. `forge lint` checks each
-source in its own format and reports issues that affect the resulting products:
+`forge inspect` shows the operations, events, methods, and fields available
+before anything is generated. `forge lint` checks each source in its own format
+and reports problems that would weaken the resulting product, such as ambiguous
+names, invalid schemas, missing security information, or unresolved event
+references.
 
 ```sh
+forge inspect
 forge lint
 ```
 
-Some findings have safe mechanical fixes. `forge lint --fix` applies only those
-changes and prints the source diff. Decisions such as how an operation should
-be described, whether it belongs in the agent surface, or which authorization
-policy applies remain with the team.
+When a finding has a safe mechanical correction, `forge lint --fix` applies it
+and prints the source diff. Product decisions—what belongs in the agent surface,
+how an operation should be described, or which authorization policy applies—stay
+with the team.
 
-This matters for MCP because a technically valid endpoint is not automatically
-a useful tool. Before generation, a team can resolve ambiguous names, invalid
-schemas, missing security information, and event references that cannot be
-followed.
+OpenAPI is the most familiar starting point, but other formats can contribute
+the capabilities they describe. Event definitions and platform deployment hints
+can travel with the integration without coupling its application model to one
+ingress system.
 
-## Create the MCP product, not a generated application
+## Shape the MCP integration in TypeScript
 
-The MCP workflow starts with two commands:
+The MCP workflow starts locally:
 
 ```sh
 forge mcp init
 forge mcp serve --inspect
 ```
 
-Initialization adds a small MCP product configuration and generates the
-integration boundary: tool schemas and mappings, TypeScript types, relevant
-security requirements, and event metadata available from the registered API
-specs. The generated directory remains replaceable.
+Initialization creates a small product configuration and a replaceable generated
+boundary containing tool schemas and mappings, TypeScript types, relevant
+security requirements, and available event metadata.
 
-Application behavior stays outside that directory. Tool selection and naming,
-seller or tenant policy, OAuth account mapping, webhook normalization, and
-handwritten operations remain ordinary TypeScript. Forge carries forward the
-information present in the specs; it does not claim that every application
-decision can be inferred from them.
+Application behavior stays outside that directory. Teams use ordinary
+TypeScript to choose and name tools, map OAuth accounts, define tenant policy,
+normalize events, and add handwritten workflows. Regeneration updates the
+integration without overwriting those decisions.
 
-`forge mcp serve --inspect` runs the local application and opens the official
-MCP Inspector. A developer can inspect schemas, trace a tool back to its source
-operation, preview the outbound request, and call it against local fixtures.
+`forge mcp serve --inspect` starts the local application and opens the official
+MCP Inspector. A developer can inspect schemas, trace a tool to its source
+operation, preview its outbound request, and call it against local fixtures.
 
-## Verify the target, not only the generated files
+Forge integrates directly with
+[`@cloudflare/mcp`](./01-announcing-cloudflare-mcp.md), which provides the
+application lifecycle and deployment adapters. That is the first-party path,
+not a required runtime: the generated contracts are portable, and handwritten
+framework applications do not need Forge.
 
-Forge verifies the MCP integration through the interface its users will
-actually invoke. The upstream can be a deterministic mock API, but the target
-execution path is real. Forge uses the official Inspector to discover the tools
-and call one of them. The call crosses the MCP transport, executes the tool,
-reaches the mock API over HTTP, and returns a structured result:
+## Verify the path an agent will use
+
+Generated files can look correct while the running integration is broken. Forge
+therefore verifies the target through the interface its users will invoke:
 
 ```sh
 forge mcp verify
@@ -107,31 +99,20 @@ forge mcp verify
 MCP Inspector -> MCP server -> tool -> mock API -> structured result
 ```
 
-This catches failures that artifact validation cannot: incorrect argument
+The upstream can be a deterministic mock, but the execution path is real. The
+official Inspector discovers a tool and calls it through the MCP transport. The
+server executes the tool, reaches the mock API over HTTP, and validates the
+structured response.
+
+This catches problems that artifact validation cannot: incorrect argument
 serialization, a bad URL or method, missing authentication mapping, response
-decoding errors, and output-schema mismatches. The verification result belongs
-to the exact generated build and is carried into the deployment plan.
+decoding errors, and output-schema mismatches. The result is attached to the
+exact generated build used by the deployment plan.
 
-## The runtime remains a separate choice
+## Review API changes as product changes
 
-Forge MCP integrates directly with [`@cloudflare/mcp`](./01-announcing-cloudflare-mcp.md),
-which supplies the official SDK lifecycle, authentication, grants, durable
-state, events, and deployment adapters. Forge generates the smallest useful
-integration; the framework owns the repeated application machinery.
-
-That is the first-party path, not a required runtime. The generated contracts
-are portable data and TypeScript declarations. Another runtime can consume the
-same format, and handwritten `@cloudflare/mcp` applications do not need Forge.
-
-This boundary also keeps regeneration predictable: Forge replaces its own
-generated directory and does not merge code into authentication, event
-handling, or deployment files.
-
-## One API change, visible in the MCP integration
-
-For example, adding an optional `location_id` filter to product search changes
-the MCP surface. `forge diff` reports the consequence rather than showing only
-a raw file diff:
+Adding an optional `location_id` filter to product search changes more than an
+OpenAPI file. `forge diff` reports its effect on the interface agents use:
 
 ```text
 catalog.searchProducts changed
@@ -140,18 +121,18 @@ API    Added optional `location_id` filter
 MCP    Adds `location_id` to `search_products`
 ```
 
-API compatibility and MCP compatibility are not identical. A new OAuth scope,
-tool rename, annotation change, or narrower schema can affect an agent even
-when existing HTTP clients continue to work. Forge reports those product-level
-changes separately so teams can review them under the appropriate policy.
+API compatibility and MCP compatibility are not always identical. A new OAuth
+scope, tool rename, annotation change, or narrower schema can affect an agent
+even when existing HTTP clients continue to work. Forge reports those changes
+separately so reviewers can apply the right policy to each product.
 
-Generated changes are intended to be committed. CI can rerun Forge with the
-locked version and verify that the repository contains the current result.
+Generated changes are committed alongside application changes. CI can rerun the
+locked Forge version and confirm that the repository contains the reviewed
+result.
 
-## Deploy the MCP application
+## Deploy the verified application
 
-Deployment is a separate, visible phase of the Forge workflow—not a side effect
-of generation:
+Deployment is a visible stage of the workflow, not a side effect of generation:
 
 ```sh
 forge mcp deploy
@@ -159,23 +140,17 @@ forge mcp deploy
 
 ![Forge validates the MCP build and its end-to-end verification, shows the Cloudflare deployment plan for confirmation, applies the Worker and its bindings, and verifies the resulting endpoint.](./assets/02-announcing-forge-mcp/deploy-flow-v2.svg)
 
-On Cloudflare, Forge uses the selected account profile and composes with the
-existing Workers deployment tooling and `@cloudflare/mcp/workers` adapter. The
-plan shows the Worker name, hostname, access mode, required bindings, and exact
-validated and end-to-end-verified build before asking for confirmation. No
-external resources change during initialization or generation.
+On Cloudflare, the plan identifies the Worker, hostname, access mode, required
+bindings, and exact verified build before asking for confirmation. Forge then
+composes with the existing Workers deployment tooling and the
+`@cloudflare/mcp/workers` adapter. Initialization and generation do not change
+external resources.
 
-After confirmation, Forge creates or updates the required bindings, uploads the
-Worker, attaches its route and access configuration, then reports the endpoint
-and verifies that the deployment is healthy. The result remains recognizable
-as a Workers project; Forge coordinates the application workflow rather than
-replacing Cloudflare's deployment primitives.
+After deployment, Forge checks the resulting endpoint and reports its health.
+Other platform adapters can implement the same validate, plan, confirm, apply,
+and verify lifecycle for their own infrastructure.
 
-Workers is an explicit platform choice. Other deployment adapters can implement
-the same validate, plan, confirm, apply, and verify lifecycle for their own
-infrastructure.
-
-The API specs continue to describe the APIs. Forge keeps the products built
-from them understandable and reviewable. Read the
-[Square customer story](./03-square-customer-proof.md) to see that workflow
+The API specs continue to describe the APIs. Forge makes the MCP product built
+from them inspectable, customizable, reviewable, verified, and deployable. Read
+the [Square customer story](./03-square-customer-proof.md) to see that workflow
 applied to catalog, inventory, orders, seller authorization, and events.
