@@ -2,6 +2,8 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import * as z from 'zod/v4';
 
+import { mockProducts, startMockSquareApi } from './mock-square-api.js';
+
 const moneySchema = z.object({ amount: z.number().int(), currency: z.literal('USD') });
 const productSchema = z.object({
   item_id: z.string(),
@@ -28,38 +30,8 @@ const orderSchema = z.object({
   items: z.array(lineItemSchema),
 });
 
-const products = [
-  {
-    item_id: 'ITEM_DEMO_TSHIRT',
-    variation_id: 'VAR_DEMO_TSHIRT_MEDIUM',
-    name: 'Demo T-shirt',
-    category: 'Apparel',
-    price: { amount: 2500, currency: 'USD' },
-    stock_count: 5,
-    location_id: 'L_MAIN',
-    url: 'https://square-storefront.example/products/demo-tshirt',
-  },
-  {
-    item_id: 'ITEM_LOGO_TEE',
-    variation_id: 'VAR_LOGO_TEE_MEDIUM',
-    name: 'Logo T-shirt',
-    category: 'Apparel',
-    price: { amount: 3000, currency: 'USD' },
-    stock_count: 12,
-    location_id: 'L_MAIN',
-    url: 'https://square-storefront.example/products/logo-tee',
-  },
-  {
-    item_id: 'ITEM_COFFEE_MUG',
-    variation_id: 'VAR_COFFEE_MUG',
-    name: 'Square Storefront Mug',
-    category: 'Accessories',
-    price: { amount: 1800, currency: 'USD' },
-    stock_count: 24,
-    location_id: 'L_MAIN',
-    url: 'https://square-storefront.example/products/mug',
-  },
-];
+const products = mockProducts;
+const mockApi = await startMockSquareApi();
 
 const orders = [
   {
@@ -123,17 +95,22 @@ const tools = [
       limit,
     }),
     output: z.object({ products: z.array(productSchema), cursor: z.string().optional() }),
-    run: ({ query, max_price: maxPrice, category, limit: resultLimit = 20 }) => {
-      const words = query.toLowerCase().split(/\s+/);
-      const matches = products
-        .filter(
+    run: async ({ query, max_price: maxPrice, category, limit: resultLimit = 20 }) => {
+      const url = new URL('/v2/catalog/search', mockApi.origin);
+      url.searchParams.set('query', query);
+      url.searchParams.set('limit', String(resultLimit));
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Mock Square API returned ${response.status} for catalog search.`);
+      }
+      const payload = await response.json();
+      return {
+        products: payload.products.filter(
           (product) =>
-            words.some((word) => product.name.toLowerCase().includes(word)) &&
             (maxPrice === undefined || product.price.amount <= maxPrice * 100) &&
             (category === undefined || product.category.toLowerCase() === category.toLowerCase()),
-        )
-        .slice(0, resultLimit);
-      return { products: matches };
+        ),
+      };
     },
   },
   {
@@ -198,9 +175,14 @@ const tools = [
       location_id: id('Square location ID'),
     }),
     output: z.object({ variation_id: z.string(), location_id: z.string(), state: z.string(), quantity: z.number() }),
-    run: ({ variation_id: variationId, location_id: locationId }) => {
-      const product = products.find((item) => item.variation_id === variationId) ?? products[0];
-      return { variation_id: variationId, location_id: locationId, state: 'IN_STOCK', quantity: product.stock_count };
+    run: async ({ variation_id: variationId, location_id: locationId }) => {
+      const url = new URL(`/v2/inventory/counts/${encodeURIComponent(variationId)}`, mockApi.origin);
+      url.searchParams.set('location_id', locationId);
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Mock Square API returned ${response.status} for inventory availability.`);
+      }
+      return response.json();
     },
   },
   {
@@ -530,7 +512,7 @@ function createServer() {
         outputSchema: tool.output,
         annotations: commonAnnotations,
       },
-      async (input) => textResult(tool.run(input)),
+      async (input) => textResult(await tool.run(input)),
     );
   }
 

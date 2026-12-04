@@ -27,10 +27,15 @@ const commands = [
   'forge cli init',
   'forge cli run -- catalog search --query t-shirt --limit 2',
   'forge cli run -- catalog search --query t-shirt --limit 2',
+  'forge cli verify -- catalog search --query t-shirt --limit 2',
   'forge mcp init',
+  'forge mcp verify',
   'forge mcp serve --inspect',
   'pnpm --dir .. prepare:diff',
   'forge diff',
+  'forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
+  'forge cli verify -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
+  'forge mcp verify',
   'forge mcp deploy',
 ];
 
@@ -145,6 +150,7 @@ async function prefilledCommand(command) {
     } else {
       await execute(entered);
     }
+    process.stdout.write('\n\n');
   }
   return true;
 }

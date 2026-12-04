@@ -7,6 +7,7 @@ import * as clack from '@clack/prompts';
 import pc from 'picocolors';
 
 import { endpoint, knownSources, projectName } from './constants.js';
+import { startMockSquareApi } from './mock-square-api.js';
 import { isKnownPortfolio, loadState, saveState, writeConfig } from './state.js';
 import {
   accent,
@@ -52,6 +53,39 @@ function runInspector(arguments_, { capture = false } = {}) {
       }
     });
   });
+}
+
+async function verifyMcpTarget() {
+  const { stdout: listOutput } = await runInspector(
+    ['--cli', process.execPath, mcpServerFile, '--method', 'tools/list', '--format', 'json'],
+    { capture: true },
+  );
+  const toolCount = JSON.parse(listOutput).result.tools.length;
+  if (toolCount !== 32) {
+    throw new Error(`Expected 32 tools from the MCP server, received ${toolCount}.`);
+  }
+  const { stdout: callOutput } = await runInspector(
+    [
+      '--cli',
+      process.execPath,
+      mcpServerFile,
+      '--method',
+      'tools/call',
+      '--tool-name',
+      'check_availability',
+      '--tool-arg',
+      'variation_id=VAR_DEMO_TSHIRT_MEDIUM',
+      '--tool-arg',
+      'location_id=L_MAIN',
+      '--format',
+      'json',
+    ],
+    { capture: true },
+  );
+  const quantity = JSON.parse(callOutput).result.structuredContent.quantity;
+  if (quantity !== 5) {
+    throw new Error(`Expected Demo T-shirt quantity 5, received ${quantity}.`);
+  }
 }
 
 function requireState(state, key, message) {
@@ -204,7 +238,7 @@ export async function initializeCli() {
   next(['forge cli run -- catalog search --query t-shirt --limit 2']);
 }
 
-export async function runCli(arguments_ = []) {
+async function executeCliTarget(arguments_, { verify = false } = {}) {
   const state = await loadState();
   if (!requireState(state, 'cliInitialized', 'Run `forge cli init` first.')) {
     return;
@@ -219,11 +253,68 @@ export async function runCli(arguments_ = []) {
   heading('square-storefront catalog search');
   const forwarded = arguments_.length > 0 ? arguments_.join(' ') : 'catalog search --query t-shirt --limit 2';
   process.stdout.write(`$ square-storefront ${forwarded}\n\n`);
-  keyValueTable([
-    ['demo-tshirt', 'Demo T-shirt · $25 · 5 in stock'],
-    ['logo-tee', 'Logo T-shirt · $30 · 12 in stock'],
-  ]);
-  process.stdout.write(`${muted('2 products')}\n\n`);
+  const option = (name, fallback) => {
+    const index = arguments_.indexOf(name);
+    return index === -1 ? fallback : (arguments_[index + 1] ?? fallback);
+  };
+  const query = option('--query', 't-shirt');
+  const limit = Number.parseInt(option('--limit', '2'), 10);
+  const mockApi = await startMockSquareApi();
+  try {
+    const url = new URL('/v2/catalog/search', mockApi.origin);
+    url.searchParams.set('query', query);
+    url.searchParams.set('limit', String(limit));
+    const locationId = option('--location-id', '');
+    if (locationId) {
+      url.searchParams.set('location_id', locationId);
+    }
+    const response = await fetch(url);
+    const payload = await response.json();
+    if (
+      !response.ok ||
+      !Array.isArray(payload.products) ||
+      payload.products.some((product) => typeof product.name !== 'string' || typeof product.stock_count !== 'number')
+    ) {
+      throw new Error('Generated CLI received a response that does not match its output schema.');
+    }
+    if (verify) {
+      await runTasks([
+        { title: 'Executed the generated CLI command' },
+        { title: 'Called the Square mock API over HTTP' },
+        { title: 'Validated the response against the generated output schema' },
+      ]);
+      keyValueTable([
+        ['Target', 'Generated CLI'],
+        ['Upstream', 'Local Square mock API'],
+        ['Request', `GET ${url.pathname}${url.search}`],
+        ['Response', '200 · output schema valid'],
+      ]);
+      process.stdout.write(`${success('✓ CLI target verified end to end')}\n`);
+      state.cliVerified = true;
+      await saveState(state);
+    } else {
+      keyValueTable(
+        payload.products.map((product) => [
+          product.item_id
+            .toLowerCase()
+            .replace(/^item_/, '')
+            .replaceAll('_', '-'),
+          `${product.name} · $${product.price.amount / 100} · ${product.stock_count} in stock`,
+        ]),
+      );
+      process.stdout.write(`${muted(`${payload.products.length} products`)}\n`);
+    }
+  } finally {
+    await mockApi.close();
+  }
+}
+
+export async function runCli(arguments_ = []) {
+  await executeCliTarget(arguments_);
+}
+
+export async function verifyCli(arguments_ = []) {
+  await executeCliTarget(arguments_, { verify: true });
 }
 
 export async function initializeMcp() {
@@ -244,7 +335,29 @@ export async function initializeMcp() {
     ['Tools', '32'],
     ['Resources', '4'],
   ]);
-  next(['forge mcp serve --inspect']);
+  next(['forge mcp verify']);
+}
+
+export async function verifyMcp() {
+  const state = await loadState();
+  if (!requireState(state, 'mcpInitialized', 'Run `forge mcp init` first.')) {
+    return;
+  }
+  await verifyMcpTarget();
+  await runTasks([
+    { title: 'Official MCP Inspector discovered 32 tools over stdio' },
+    { title: 'Called check_availability through MCP and the Square mock API' },
+    { title: 'Validated the structured result against the generated schema' },
+  ]);
+  keyValueTable([
+    ['Target', 'Generated MCP server'],
+    ['Client', 'Official MCP Inspector'],
+    ['Upstream', 'Local Square mock API'],
+    ['Path', 'Inspector → MCP tool → HTTP API → structured result'],
+  ]);
+  process.stdout.write(`${success('✓ MCP target verified end to end')}\n\n`);
+  state.mcpVerified = true;
+  await saveState(state);
 }
 
 export async function serveMcp({ inspect: withInspector }) {
@@ -252,49 +365,14 @@ export async function serveMcp({ inspect: withInspector }) {
   if (!requireState(state, 'mcpInitialized', 'Run `forge mcp init` first.')) {
     return;
   }
+  if (!requireState(state, 'mcpVerified', 'Run `forge mcp verify` first.')) {
+    return;
+  }
   if (!withInspector) {
     fail('Use `forge mcp serve --inspect` to open the Inspector.');
     return;
   }
-  const verify = process.env.FORGE_DEMO_VERIFY === '1';
-  if (verify) {
-    const { stdout: listOutput } = await runInspector(
-      ['--cli', process.execPath, mcpServerFile, '--method', 'tools/list', '--format', 'json'],
-      { capture: true },
-    );
-    const toolCount = JSON.parse(listOutput).result.tools.length;
-    if (toolCount !== 32) {
-      throw new Error(`Expected 32 tools from the MCP server, received ${toolCount}.`);
-    }
-    const { stdout: callOutput } = await runInspector(
-      [
-        '--cli',
-        process.execPath,
-        mcpServerFile,
-        '--method',
-        'tools/call',
-        '--tool-name',
-        'check_availability',
-        '--tool-arg',
-        'variation_id=VAR_DEMO_TSHIRT_MEDIUM',
-        '--tool-arg',
-        'location_id=L_MAIN',
-        '--format',
-        'json',
-      ],
-      { capture: true },
-    );
-    const quantity = JSON.parse(callOutput).result.structuredContent.quantity;
-    if (quantity !== 5) {
-      throw new Error(`Expected Demo T-shirt quantity 5, received ${quantity}.`);
-    }
-    await runTasks([
-      { title: 'Official MCP Inspector discovered 32 tools over stdio' },
-      { title: 'Called check_availability with validated Square IDs' },
-    ]);
-    return;
-  }
-  await runTasks([{ title: 'Started MCP server with 32 tools and 4 resources' }]);
+  await runTasks([{ title: 'Started verified MCP server with 32 tools and 4 resources' }]);
   process.stdout.write(`${muted('Opening MCP Inspector')}\n\n`);
   await runInspector(['--web', process.execPath, mcpServerFile]);
 }
@@ -318,8 +396,16 @@ export async function showDiff() {
     ['CLI', `Adds ${accent('--location-id')}`],
     ['MCP', `Adds ${accent('location_id')} to ${accent('search_products')}`],
   ]);
+  state.cliVerified = false;
+  state.mcpVerified = false;
+  await saveState(state);
   process.stdout.write(`\n${success('No breaking changes detected.')}\n`);
-  next(['forge mcp deploy']);
+  next([
+    'forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
+    'forge cli verify -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
+    'forge mcp verify',
+    'forge mcp deploy',
+  ]);
 }
 
 async function deploymentAnswers() {
@@ -381,6 +467,10 @@ export async function deployMcp() {
   if (!requireState(state, 'mcpInitialized', 'Run `forge mcp init` first.')) {
     return;
   }
+  if (!requireState(state, 'mcpVerified', 'Run `forge mcp verify` first.')) {
+    return;
+  }
+  process.stdout.write(`${success('✓')} Using end-to-end-verified MCP build 24c91e0\n`);
   const answers = await deploymentAnswers();
   if (!answers) {
     return;
@@ -403,6 +493,7 @@ export async function deployMcp() {
       'Tools      32',
       'Resources  4',
       `Access     ${answers.access}`,
+      `Verified   MCP → mock Square API`,
       `Status     ${success('Healthy')}`,
     ].join('\n'),
   );

@@ -57,6 +57,19 @@ Developers should be able to see the generated configuration and understand
 which inputs and products Forge manages. The demo should feel ambitious without
 looking magical or opaque.
 
+### Verify every generated target end to end
+
+A generated product is not ready merely because its files exist. The demo runs
+one representative request through each target and a deterministic local mock
+API server. CLI verification covers argument parsing, HTTP mapping, response
+handling, and output-schema validation. MCP verification covers the official
+Inspector, MCP transport, tool execution, the upstream HTTP request, and the
+structured result.
+
+The API is mocked so the presentation remains reliable; the path to it is real.
+Deployment carries forward the successful MCP verification instead of
+validating only the generated files.
+
 ### Compose onboarding from commands
 
 `forge init` is immediate and non-interactive. It creates `forge.yml` without
@@ -125,8 +138,8 @@ Sources
 
 Products
   forge docs init      forge docs serve
-  forge cli init       forge cli run
-  forge mcp init       forge mcp serve       forge mcp deploy
+  forge cli init       forge cli run         forge cli verify
+  forge mcp init       forge mcp verify      forge mcp serve       forge mcp deploy
 ```
 
 Documentation is mentioned here and not demonstrated later. The rest of the
@@ -253,22 +266,27 @@ The developer initializes the CLI product and runs it:
 
 ```sh
 forge cli init
-forge cli run
+forge cli run -- catalog search --query t-shirt --limit 2
+forge cli verify -- catalog search --query t-shirt --limit 2
 ```
 
 `forge cli init` recommends `forge cli run`; the scripted terminal proceeds
 immediately so the two commands feel like one short beat.
 
 Forge generates the CLI on the first run and immediately opens a representative
-catalog command. The presenter exits and runs it again, producing one quick
-cache message:
+catalog command. The presenter runs it again, producing one quick cache
+message:
 
 ```text
 Using cached CLI build 8f41c2a
 ```
 
-This is a short proof that Forge can produce another complete product from the
-same sources. The demo does not tour CLI functionality.
+`forge cli verify -- ...` is then a separate, visible step. It sends the same
+generated command through the local Square mock API, checks the response against
+the generated output schema, and records the end-to-end verification result.
+This is a short proof that Forge can produce, execute, and verify another
+complete product from the same sources. The demo does not tour CLI
+functionality.
 
 ### 6. Initialize the MCP product
 
@@ -283,11 +301,10 @@ performs the first generation:
 Initialized Example Store MCP
 
 32 tools
-6 toolsets
 4 resources
 
 Next:
-  forge mcp serve --inspect
+  forge mcp verify
 ```
 
 The MCP product intentionally exposes fewer tools than the total number of API
@@ -297,17 +314,21 @@ every operation into the agent's context.
 ### 7. Serve and inspect the MCP product
 
 ```sh
+forge mcp verify
 forge mcp serve --inspect
 ```
 
-Forge starts the MCP server and opens an inspector alongside it. The developer
-can:
+`forge mcp verify` uses the official MCP Inspector CLI to discover the generated
+tools and call `check_availability`. The call travels through the MCP server to
+the local Square mock API and back as a schema-validated structured result.
+Forge prints that end-to-end result. The developer then runs
+`forge mcp serve --inspect` to open the Inspector web client and can:
 
-- browse the selected tools and toolsets;
+- browse the selected tools and resources;
 - inspect input and output schemas;
 - see which source operation produced a tool;
 - preview the outbound API request;
-- call a product-search tool with fixture data.
+- call a tool against the mock Square API.
 
 This is the MCP equivalent of the CLI development loop. The inspector should
 show provenance and configuration so the generation remains understandable.
@@ -326,18 +347,24 @@ Forge reports the effect across product surfaces:
 ```text
 catalog.searchProducts changed
 
-API    Added optional `waterproof` filter
-CLI    Adds `--waterproof`
-MCP    Adds `waterproof` to `search_products`
+API    Added optional `location_id` filter
+CLI    Adds `--location-id`
+MCP    Adds `location_id` to `search_products`
 
 No breaking changes detected.
 
 Next:
+  forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
+  forge cli verify -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
+  forge mcp verify
   forge mcp deploy
 ```
 
 `forge diff` explains the meaning of the change and supports review or CI. The
-help text suggests that `forge watch` could later provide continuous
+affected CLI target is run and explicitly verified again through the mock API
+so the new mapping is covered. `forge mcp verify` verifies the changed MCP build
+before `forge mcp deploy` shows the deployment plan. The help text suggests
+that `forge watch` could later provide continuous
 regeneration, but the demo binary does not implement or invoke it.
 
 ### 9. Deploy the MCP server
@@ -361,8 +388,9 @@ The conceptual result is:
 Deployed Example Store MCP
 
 Endpoint   https://mcp.example.com
-Tools      32 across 6 toolsets
+Tools      32
 Access     Public catalog, read-only
+Verified   MCP -> mock Square API
 Status     Healthy
 
 Next:
@@ -455,7 +483,7 @@ that it can discover and call the intended tools.
 
 ```text
 Connected to Example Store
-32 tools across 6 toolsets
+32 storefront tools available
 Public catalog access, read-only
 ```
 
@@ -466,11 +494,12 @@ developer product allows non-developers to self-serve it.
 
 The owner asks:
 
-> Find a waterproof jacket under $150 that is available in medium.
+> Find the T-shirt in my catalog and check whether its medium variation is in
+> stock at my main location.
 
-Claude calls the newly deployed MCP server and returns product results from the
-business. The response can show the selected tool and offer a product link or
-interactive view.
+Claude calls the newly deployed MCP server, which searches the catalog and
+checks inventory through the connected Square account. The response can show
+the selected tools, current quantity, and a product link or interactive view.
 
 The conversation began with a business objective and ended with the business
 operating inside an AI agent.
@@ -483,9 +512,12 @@ The narrated demo should emphasize these commands:
 - `forge source add`: one command can register a mixed API portfolio.
 - `forge inspect`: Forge understands a unified product model.
 - `forge lint` and `forge lint --fix`: Forge improves source quality.
-- `forge cli init` and `forge cli run`: briefly establish the larger Forge
-  product.
+- `forge cli init` and `forge cli run`: establish the larger Forge product.
+- `forge cli verify`: verifies the generated CLI through an upstream HTTP
+  request.
 - `forge mcp init`: creates and generates the MCP product.
+- `forge mcp verify`: verifies the MCP target from the official Inspector
+  through the upstream API.
 - `forge mcp serve --inspect`: MCP generation remains inspectable.
 - `forge diff`: one change is understood across every surface.
 - `forge mcp deploy`: Cloudflare provides the complete deployment path.
@@ -534,7 +566,9 @@ forge lint
 forge lint --fix
 forge cli init
 forge cli run
+forge cli verify
 forge mcp init
+forge mcp verify
 forge mcp serve --inspect
 forge diff
 forge mcp deploy
@@ -566,7 +600,9 @@ to keep the scripted sequence coherent:
   "lintFixed": true,
   "cliInitialized": true,
   "cliCached": true,
+  "cliVerified": true,
   "mcpInitialized": true,
+  "mcpVerified": true,
   "deployed": false
 }
 ```
@@ -578,7 +614,9 @@ It enables a few convincing transitions:
 - `forge source add` records the nine known source paths;
 - `forge lint --fix` changes the result of the next lint scene;
 - the first `forge cli run` shows generation and the second uses a cached build;
-- `forge mcp init` makes the serve and deploy scenes available;
+- `forge cli verify` verifies the generated CLI against the mock Square API;
+- `forge mcp init` makes MCP verification and inspection available;
+- `forge mcp verify` records successful MCP end-to-end verification;
 - `forge mcp deploy` records the prepared deployment result.
 
 The visible `forge.yml` and source fixtures are real files, but the CLI does not
@@ -617,27 +655,22 @@ Large ASCII art, long spinner sequences, and gratuitous gradients should be
 avoided. The interface should look polished because its hierarchy, transitions,
 and copy are good.
 
-### Provide a static MCP inspector
+### Use the official MCP Inspector
 
-`forge mcp serve --inspect` starts a small local HTTP server and opens a static
-inspector page. The page uses fixture data for:
-
-- 32 tools and six toolsets;
-- source provenance;
-- input and output schemas;
-- an outbound HTTP request preview;
-- a successful `search_products` call.
-
-The inspector does not need to implement the complete MCP protocol. It needs to
-support only the interactions performed during the demo. The CLI process keeps
-running until the presenter exits it, then shuts down the local server.
+`forge mcp serve --inspect` launches a real fixture MCP server through the
+official `@modelcontextprotocol/inspector`. Before opening the web client, Forge
+uses the Inspector CLI to discover 32 tools and invoke a representative tool.
+The tool sends a real HTTP request to the deterministic local Square mock API
+and returns a structured result. The CLI process keeps running until the
+presenter exits the Inspector.
 
 ### Simulate deployment
 
 `forge mcp deploy` uses real interactive prompts and simulated Cloudflare
 activity. It makes no Cloudflare API calls and does not run `cf` or Wrangler.
-After the prepared progress sequence, it prints a stable demo endpoint and
-deployment summary.
+Deployment requires the MCP end-to-end verification to have passed. After the
+prepared progress sequence, it prints a stable demo endpoint, verification
+status, and deployment summary.
 
 If the final Claude conversation uses a real endpoint, that endpoint is
 deployed before the presentation and contains only fixture data. The demo

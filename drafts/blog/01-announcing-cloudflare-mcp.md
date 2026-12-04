@@ -1,6 +1,6 @@
 <!-- Mock announcement draft. Product name, package name, APIs, availability, and claims require approval. -->
 
-# Build complete MCP applications with `@cloudflare/mcp`
+# Build complete MCP applications with the Cloudflare MCP Framework
 
 ![An MCP application framework connects agents to tools, authentication, events, and upstream APIs while keeping its infrastructure replaceable.](./assets/01-announcing-cloudflare-mcp/hero.svg?v=20261204-1)
 
@@ -123,10 +123,16 @@ OpenAPI is the most familiar starting point, but it is not the limit. Other
 supported formats can contribute parts of the integration when they describe
 capabilities OpenAPI does not.
 
-![Forge brings OpenAPI, GraphQL, AsyncAPI, and OpenRPC into one workflow and produces MCP integrations, CLIs, and documentation.](./assets/01-announcing-cloudflare-mcp/forge-flow-v4.gif)
+![Forge brings OpenAPI, GraphQL, AsyncAPI, and OpenRPC through parsing, linting, versioning, generation, end-to-end verification, and deployment to produce MCP integrations, CLIs, and documentation.](./assets/01-announcing-cloudflare-mcp/forge-flow-v5.gif)
 
 Read the [full Forge MCP announcement](./02-announcing-forge-mcp.md) for the
 complete workflow and support for formats beyond OpenAPI.
+
+Generation is followed by target verification. Forge runs a representative
+call through the generated MCP server or CLI and a deterministic mock API,
+validating the request mapping and structured response before the application
+is deployed. The explicit `forge mcp verify` and `forge cli verify` commands test
+the target's execution path, not only its generated files.
 
 ## Events need durable state
 
@@ -224,11 +230,13 @@ framework supplies the repeated machinery for grants, confirmations, durable
 state, delivery, and host integration.
 
 The initializer creates a portable application with deterministic local
-adapters and a smoke test. `--platform workers` adds the Worker entrypoint, D1
-migrations, Queue bindings, scheduled recovery, and observability
-configuration. Initialization stays local; a separate provisioning command
-reports and performs external resource changes. Changing hosts replaces the
-adapter and deployment files rather than the application core.
+adapters. Its verification path can execute tools against a mock upstream API
+before any infrastructure exists. `--platform workers` adds the Worker
+entrypoint, D1 migrations, Queue bindings, scheduled recovery, and
+observability configuration. Initialization stays local; a separate
+provisioning command reports and performs external resource changes. Changing
+hosts replaces the adapter and deployment files rather than the application
+core.
 
 Next, see how [Forge MCP turns OpenAPI and other API specs into this application
 model](./02-announcing-forge-mcp.md), then read the

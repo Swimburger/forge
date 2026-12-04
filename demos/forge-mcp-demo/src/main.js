@@ -12,6 +12,8 @@ import {
   runCli,
   serveMcp,
   showDiff,
+  verifyCli,
+  verifyMcp,
 } from './scenes.js';
 
 const program = new Command();
@@ -36,9 +38,15 @@ cli
   .description('Generate and run the CLI product')
   .argument('[args...]', 'arguments passed to the generated CLI')
   .action(runCli);
+cli
+  .command('verify')
+  .description('Verify the generated CLI end to end')
+  .argument('[args...]', 'arguments passed to the generated CLI')
+  .action(verifyCli);
 
 const mcp = program.command('mcp').description('Manage the generated MCP product');
 mcp.command('init').description('Initialize the MCP product').action(initializeMcp);
+mcp.command('verify').description('Verify the MCP product end to end').action(verifyMcp);
 mcp
   .command('serve')
   .description('Serve the static MCP inspector')

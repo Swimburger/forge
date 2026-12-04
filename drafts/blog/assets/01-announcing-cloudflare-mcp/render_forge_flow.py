@@ -131,11 +131,12 @@ def render_frame(index: int) -> Image.Image:
     rounded_card(draw, forge_box, (19, 31, 54), (255, 119, 45), radius=28, width=3)
     draw.rounded_rectangle((452, 210, 748, 260), 13, fill=(255, 105, 35))
     draw.text((600, 235), "FORGE", anchor="mm", fill=(255, 255, 255), font=font(27, mono=True))
-    draw.text((600, 286), "Parse", anchor="mm", fill=(247, 249, 255), font=font(22))
-    draw.text((600, 318), "Lint", anchor="mm", fill=(247, 249, 255), font=font(22))
-    draw.text((600, 350), "Versioning", anchor="mm", fill=(247, 249, 255), font=font(22))
-    draw.text((600, 382), "Generate", anchor="mm", fill=(247, 249, 255), font=font(22))
-    draw.text((600, 414), "Deploy", anchor="mm", fill=(247, 249, 255), font=font(22))
+    draw.text((600, 280), "Parse", anchor="mm", fill=(247, 249, 255), font=font(20))
+    draw.text((600, 308), "Lint", anchor="mm", fill=(247, 249, 255), font=font(20))
+    draw.text((600, 336), "Versioning", anchor="mm", fill=(247, 249, 255), font=font(20))
+    draw.text((600, 364), "Generate", anchor="mm", fill=(247, 249, 255), font=font(20))
+    draw.text((600, 392), "Verify", anchor="mm", fill=(247, 249, 255), font=font(20))
+    draw.text((600, 420), "Deploy", anchor="mm", fill=(247, 249, 255), font=font(20))
 
     # Curved routes sit behind the moving particles but above the cards.
     forge_input = (424, 338)
@@ -162,7 +163,7 @@ def render_frame(index: int) -> Image.Image:
 def main():
     frames = [render_frame(index) for index in range(FRAMES)]
     frames[0].save(
-        HERE / "forge-flow-v4.gif",
+        HERE / "forge-flow-v5.gif",
         save_all=True,
         append_images=frames[1:],
         duration=FRAME_DURATION_MS,

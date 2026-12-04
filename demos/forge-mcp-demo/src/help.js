@@ -11,6 +11,6 @@ export function printHelp() {
   process.stdout.write('  forge source add <source...>\n\n');
   process.stdout.write(`${accent(pc.bold('Products'))}\n`);
   process.stdout.write('  forge docs init      forge docs serve\n');
-  process.stdout.write('  forge cli init       forge cli run\n');
-  process.stdout.write('  forge mcp init       forge mcp serve       forge mcp deploy\n\n');
+  process.stdout.write('  forge cli init       forge cli run         forge cli verify\n');
+  process.stdout.write('  forge mcp init       forge mcp verify      forge mcp serve       forge mcp deploy\n\n');
 }

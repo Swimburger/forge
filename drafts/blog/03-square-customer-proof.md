@@ -14,7 +14,7 @@
 
 Square's APIs give sellers access to the systems that run a storefront:
 catalog, inventory, orders, customers, and payments. Square is using Forge MCP
-and `@cloudflare/mcp` to make those capabilities available to AI agents through
+and the Cloudflare MCP Framework to make those capabilities available to AI agents through
 one MCP application.
 
 Forge keeps the integration aligned with Square's API specs. The MCP framework
@@ -65,6 +65,13 @@ can replace the generated integration without overwriting that policy.
 When an API changes, `forge diff` reports both the source change and its effect
 on the storefront tools. Reviewers can see a renamed tool, changed schema, or
 new OAuth requirement before the integration is deployed.
+
+Square also verifies each generated target against a deterministic mock of the
+Square API. `forge cli verify` executes a real generated command and validates
+the HTTP response. `forge mcp verify` uses the official Inspector to discover a
+tool, call it through the MCP server, reach the mock API, and validate the
+structured result. The mock keeps test data stable without shortening the
+execution path.
 
 This is the same practical workflow described in the
 [Forge MCP announcement](./02-announcing-forge-mcp.md): inspect, lint,
@@ -130,7 +137,9 @@ The `@cloudflare/mcp/workers` adapter connects the framework to those services
 through bindings. The application does not carry database passwords or
 Cloudflare API tokens to use D1 and Queues. A webhook can persist an occurrence
 and return while queue consumers deliver it independently; scheduled recovery
-republishes outbox work left pending after an interrupted publication.
+republishes outbox work left pending after an interrupted publication. The
+deployment plan identifies the exact MCP build whose end-to-end verification
+passed before production resources are changed.
 
 Square's tools, seller policy, OAuth mapping, and webhook normalization do not
 depend on Workers. They use the framework's portable interfaces. Another host

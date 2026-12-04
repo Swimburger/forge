@@ -60,22 +60,64 @@ test('runs the complete presentation deterministically', async () => {
   const cliRunOutput = succeeds(forge(directory, cliArguments));
   assert.match(cliRunOutput, /Built CLI 8f41c2a/);
   assert.match(cliRunOutput, /square-storefront catalog search --query t-shirt --limit 2/);
+  assert.doesNotMatch(cliRunOutput, /End-to-end verification|CLI target verified/);
   assert.match(succeeds(forge(directory, cliArguments)), /Using cached CLI build 8f41c2a/);
+  const cliVerifyOutput = succeeds(
+    forge(directory, ['cli', 'verify', '--', 'catalog', 'search', '--query', 't-shirt', '--limit', '2']),
+  );
+  assert.match(cliVerifyOutput, /Local Square mock API/);
+  assert.match(cliVerifyOutput, /CLI target verified end to end/);
   const mcpInitOutput = succeeds(forge(directory, ['mcp', 'init']));
   assert.match(mcpInitOutput, /32 tools/);
   assert.doesNotMatch(mcpInitOutput, /toolsets/i);
-  assert.match(
-    succeeds(forge(directory, ['mcp', 'serve', '--inspect'], { FORGE_DEMO_VERIFY: '1' })),
-    /Official MCP Inspector discovered 32 tools/,
-  );
+  const mcpVerifyOutput = succeeds(forge(directory, ['mcp', 'verify']));
+  assert.match(mcpVerifyOutput, /Official MCP Inspector discovered 32 tools/);
+  assert.match(mcpVerifyOutput, /MCP and the Square mock API/);
+  assert.match(mcpVerifyOutput, /MCP target verified end to end/);
 
   const stateFile = path.join(directory, '.forge-demo', 'state.json');
   const state = JSON.parse(await readFile(stateFile, 'utf8'));
   state.changePrepared = true;
   await writeFile(stateFile, `${JSON.stringify(state, null, 2)}\n`);
   assert.match(succeeds(forge(directory, ['diff'])), /No breaking changes detected/);
+  const changedCliOutput = succeeds(
+    forge(directory, [
+      'cli',
+      'run',
+      '--',
+      'catalog',
+      'search',
+      '--query',
+      't-shirt',
+      '--limit',
+      '2',
+      '--location-id',
+      'L_MAIN',
+    ]),
+  );
+  assert.match(changedCliOutput, /--location-id L_MAIN/);
+  assert.doesNotMatch(changedCliOutput, /CLI target verified/);
+  const changedCliVerifyOutput = succeeds(
+    forge(directory, [
+      'cli',
+      'verify',
+      '--',
+      'catalog',
+      'search',
+      '--query',
+      't-shirt',
+      '--limit',
+      '2',
+      '--location-id',
+      'L_MAIN',
+    ]),
+  );
+  assert.match(changedCliVerifyOutput, /location_id=L_MAIN/);
+  assert.match(changedCliVerifyOutput, /CLI target verified end to end/);
+  assert.match(succeeds(forge(directory, ['mcp', 'verify'])), /MCP target verified end to end/);
   const deployOutput = succeeds(forge(directory, ['mcp', 'deploy'], { FORGE_DEMO_AUTOMATED: '1' }));
   assert.match(deployOutput, /Uploaded Worker version 24c91e0/);
+  assert.match(deployOutput, /Using end-to-end-verified MCP build 24c91e0/);
   assert.match(deployOutput, /Deployed Square Storefront MCP/);
   assert.doesNotMatch(deployOutput, /CLOUDFLARE \/ FORGE|toolsets/i);
 

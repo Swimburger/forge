@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="title desc">
+  <title id="title">Forge MCP deployment flow</title>
+  <desc id="desc">Forge validates the current MCP build, shows the Cloudflare deployment plan for confirmation, deploys the Worker and its bindings, then reports and verifies the MCP endpoint.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#07111f"/>
+      <stop offset="1" stop-color="#14142d"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffb23f"/>
+      <stop offset="1" stop-color="#f48120"/>
+    </linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#8aa4c5" stroke-opacity=".055"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#59d9ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="500" rx="30" fill="url(#bg)"/>
+  <rect width="1600" height="500" rx="30" fill="url(#grid)"/>
+
+  <g font-family="Inter, SF Pro Display, system-ui, sans-serif">
+    <g transform="translate(50 38)">
+      <rect width="1500" height="70" rx="18" fill="#0b1728" stroke="#344c69"/>
+      <circle cx="28" cy="35" r="6" fill="#f48120"/>
+      <text x="50" y="43" fill="#f7fbff" font-size="23" font-family="SFMono-Regular, ui-monospace, monospace">forge mcp deploy</text>
+      <text x="1468" y="42" text-anchor="end" fill="#7189a5" font-size="14" font-weight="700" letter-spacing="1">EXTERNAL CHANGES REQUIRE CONFIRMATION</text>
+    </g>
+
+    <g transform="translate(50 154)">
+      <rect width="310" height="240" rx="26" fill="#14263f" stroke="#43d5b6" stroke-width="2"/>
+      <circle cx="42" cy="42" r="22" fill="#17434b" stroke="#43d5b6"/>
+      <path d="M31 42l8 8 15-19" fill="none" stroke="#5ee6c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="49" fill="#f7fbff" font-size="22" font-weight="750">Validate build</text>
+      <line x1="24" y1="82" x2="286" y2="82" stroke="#304a67"/>
+      <g fill="#aebfd2" font-size="16">
+        <text x="28" y="119">API specs and lint status</text>
+        <text x="28" y="154">generated MCP integration</text>
+        <text x="28" y="189">MCP end-to-end verification</text>
+      </g>
+      <text x="28" y="220" fill="#5ee6c7" font-size="13" font-family="SFMono-Regular, ui-monospace, monospace">build 8f41c2a</text>
+    </g>
+
+    <g transform="translate(430 134)">
+      <rect width="390" height="280" rx="26" fill="#14263f" stroke="#2f80ed" stroke-width="2"/>
+      <circle cx="42" cy="42" r="22" fill="#15365d" stroke="#2f80ed"/>
+      <path d="M32 29h16l7 7v20H32zM48 29v8h7M38 43h11M38 49h11" fill="none" stroke="#70b1ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="49" fill="#f7fbff" font-size="22" font-weight="750">Review plan</text>
+      <line x1="24" y1="82" x2="366" y2="82" stroke="#304a67"/>
+      <g font-size="15">
+        <text x="28" y="116" fill="#7189a5">Account</text><text x="142" y="116" fill="#dce8f5">Example Store</text>
+        <text x="28" y="150" fill="#7189a5">Worker</text><text x="142" y="150" fill="#dce8f5">example-store-mcp</text>
+        <text x="28" y="184" fill="#7189a5">Hostname</text><text x="142" y="184" fill="#dce8f5">mcp.example.com</text>
+        <text x="28" y="218" fill="#7189a5">Access</text><text x="142" y="218" fill="#dce8f5">OAuth 2.1</text>
+        <text x="28" y="252" fill="#7189a5">Bindings</text><text x="142" y="252" fill="#dce8f5">D1 · Queue · Secrets</text>
+      </g>
+    </g>
+
+    <g transform="translate(890 154)">
+      <rect width="310" height="240" rx="26" fill="#14263f" stroke="#f48120" stroke-width="2"/>
+      <circle cx="42" cy="42" r="22" fill="#4b2c17" stroke="#f48120"/>
+      <path d="M29 49c2-9 8-13 16-11 4-7 14-6 18 2 7-1 12 4 12 11H29z" fill="#ffb23f"/>
+      <text x="78" y="49" fill="#f7fbff" font-size="22" font-weight="750">Apply on Workers</text>
+      <line x1="24" y1="82" x2="286" y2="82" stroke="#304a67"/>
+      <g fill="#aebfd2" font-size="16">
+        <text x="28" y="119">create or update bindings</text>
+        <text x="28" y="154">upload the Worker build</text>
+        <text x="28" y="189">attach route and access</text>
+      </g>
+      <text x="28" y="220" fill="#ffb23f" font-size="13">uses Cloudflare deployment tooling</text>
+    </g>
+
+    <g transform="translate(1270 154)">
+      <rect width="280" height="240" rx="26" fill="#14263f" stroke="#7867e8" stroke-width="2"/>
+      <circle cx="42" cy="42" r="22" fill="#29285b" stroke="#7867e8"/>
+      <path d="M31 42l8 8 15-19" fill="none" stroke="#b4aaff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="78" y="49" fill="#f7fbff" font-size="22" font-weight="750">Verify</text>
+      <line x1="24" y1="82" x2="256" y2="82" stroke="#304a67"/>
+      <text x="24" y="120" fill="#7189a5" font-size="14">Endpoint</text>
+      <text x="24" y="148" fill="#dce8f5" font-size="14" font-family="SFMono-Regular, ui-monospace, monospace">https://mcp.example.com</text>
+      <text x="24" y="186" fill="#7189a5" font-size="14">Access</text>
+      <text x="92" y="186" fill="#dce8f5" font-size="14">OAuth configured</text>
+      <circle cx="29" cy="216" r="6" fill="#43d5b6"/>
+      <text x="45" y="221" fill="#5ee6c7" font-size="14" font-weight="700">healthy</text>
+    </g>
+
+    <path d="M372 274h42" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M832 274h42" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M1212 274h42" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+
+    <g transform="translate(430 444)">
+      <rect width="740" height="36" rx="14" fill="#0b1728" stroke="#344c69"/>
+      <text x="370" y="24" text-anchor="middle" fill="#9fb4cc" font-size="14">validate → review → confirm → apply → verify</text>
+    </g>
+  </g>
+</svg>

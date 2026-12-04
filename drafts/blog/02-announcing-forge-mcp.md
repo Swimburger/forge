@@ -14,13 +14,14 @@ agents—and keeping it current as the APIs change.
 
 Today we are introducing Forge MCP. It brings OpenAPI and other API specs into
 one project, checks them before generation, creates the MCP integration, and
-shows how a source change affects the tools agents use.
+shows how a source change affects the tools agents use. It also runs generated
+targets end to end before they are deployed.
 
 [Square uses Forge MCP](./03-square-customer-proof.md) to keep storefront tools
 aligned with its catalog, inventory, and orders APIs while retaining seller
 policy and Square-specific behavior in application code.
 
-![Forge accepts OpenAPI, GraphQL, AsyncAPI, and OpenRPC; then parses, lints, versions, generates, and deploys MCP, CLI, and documentation products.](./assets/01-announcing-cloudflare-mcp/forge-flow-v4.gif)
+![Forge accepts OpenAPI, GraphQL, AsyncAPI, and OpenRPC; then parses, lints, versions, generates, verifies, and deploys MCP, CLI, and documentation products.](./assets/01-announcing-cloudflare-mcp/forge-flow-v5.gif)
 
 ## One project for the complete API surface
 
@@ -90,6 +91,37 @@ decision can be inferred from them.
 MCP Inspector. A developer can inspect schemas, trace a tool back to its source
 operation, preview the outbound request, and call it against local fixtures.
 
+## Verify the target, not only the generated files
+
+Forge verifies each initialized product through the interface its users will
+actually invoke. The upstream can be a deterministic mock API, but the target
+execution path is real.
+
+For a CLI, Forge runs a representative generated command, sends its HTTP
+request to the mock API, and validates the response against the generated
+output schema:
+
+```sh
+forge cli verify -- catalog search --query t-shirt --limit 2
+```
+
+For MCP, Forge uses the official Inspector to discover the tools and call one
+of them. The call crosses the MCP transport, executes the tool, reaches the mock
+API over HTTP, and returns a structured result:
+
+```sh
+forge mcp verify
+```
+
+```text
+MCP Inspector -> MCP server -> tool -> mock API -> structured result
+```
+
+This catches failures that artifact validation cannot: incorrect argument
+serialization, a bad URL or method, missing authentication mapping, response
+decoding errors, and output-schema mismatches. The verification result belongs
+to the exact generated build and is carried into the deployment plan.
+
 ## The runtime remains a separate choice
 
 Forge MCP integrates directly with [`@cloudflare/mcp`](./01-announcing-cloudflare-mcp.md),
@@ -111,16 +143,16 @@ The same API specs can support an MCP integration, a CLI, and documentation.
 Each product has its own configuration, but they share the source operation and
 its schemas.
 
-For example, adding an optional `waterproof` filter to product search can affect
+For example, adding an optional `location_id` filter to product search can affect
 all three surfaces. `forge diff` reports the consequence rather than showing
 only a raw file diff:
 
 ```text
 catalog.searchProducts changed
 
-API    Added optional `waterproof` filter
-CLI    Adds `--waterproof`
-MCP    Adds `waterproof` to `search_products`
+API    Added optional `location_id` filter
+CLI    Adds `--location-id`
+MCP    Adds `location_id` to `search_products`
 ```
 
 API compatibility and MCP compatibility are not identical. A new OAuth scope,
@@ -138,28 +170,41 @@ and pass arguments after `--`:
 
 ```sh
 forge cli init
-forge cli run -- products search --waterproof
+forge cli run -- products search --location-id L_MAIN
+forge cli verify -- products search --location-id L_MAIN
 ```
 
 The brief CLI workflow makes the shared product model visible: source parsing,
 lint findings, authentication information, and versioned API changes do not
-need to be rebuilt independently for every interface.
+need to be rebuilt independently for every interface. Verification remains a
+separate, visible command even when the generated build is cached.
 
-## Deploy when the integration is ready
+## Deploy the MCP application
 
-`forge mcp deploy` prepares the validated MCP application for its selected
-deployment adapter. On Cloudflare, it composes with the Workers tooling and the
-`@cloudflare/mcp/workers` adapter rather than recreating deployment primitives.
+Deployment is a separate, visible phase of the Forge workflow—not a side effect
+of generation:
 
-The command reports the account, application name, access mode, endpoint, and
-the validated build before making external changes. Deployment is a separate
-step from generation, and Workers remains an explicit platform choice.
-
-Forge MCP gives API teams a practical loop:
-
-```text
-inspect -> lint -> initialize -> run -> diff -> deploy
+```sh
+forge mcp deploy
 ```
+
+![Forge validates the MCP build and its end-to-end verification, shows the Cloudflare deployment plan for confirmation, applies the Worker and its bindings, and verifies the resulting endpoint.](./assets/02-announcing-forge-mcp/deploy-flow-v2.svg)
+
+On Cloudflare, Forge uses the selected account profile and composes with the
+existing Workers deployment tooling and `@cloudflare/mcp/workers` adapter. The
+plan shows the Worker name, hostname, access mode, required bindings, and exact
+validated and end-to-end-verified build before asking for confirmation. No
+external resources change during initialization or generation.
+
+After confirmation, Forge creates or updates the required bindings, uploads the
+Worker, attaches its route and access configuration, then reports the endpoint
+and verifies that the deployment is healthy. The result remains recognizable
+as a Workers project; Forge coordinates the application workflow rather than
+replacing Cloudflare's deployment primitives.
+
+Workers is an explicit platform choice. Other deployment adapters can implement
+the same validate, plan, confirm, apply, and verify lifecycle for their own
+infrastructure.
 
 The API specs continue to describe the APIs. Forge keeps the products built
 from them understandable and reviewable. Read the
