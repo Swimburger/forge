@@ -1,10 +1,57 @@
 {
   "sourceDigest": "sha256:ebd7180dde19046daeb9e51a096b0c2e656175c472515f50d154a60b515c076f",
-  "documentDigest": "sha256:7b81605c8f04b33dc654b1e701c5cb7997e7f14983768e89767986e7563d81cf",
+  "documentDigests": {
+    "tools": "sha256:ade0c47cebaf55edab0d1d7765572dd993f9992be68bd47e41784cd319cecb66",
+    "authorization": "sha256:0b5c8e5acde1982dfdd0db8403f1c3651f8c233b0f83b36f66f66583a0a9375f",
+    "events": "sha256:1bacb59eb8653b4cf0313fa4ef022ca8e9971d9fdf2553d597b6df9f5e341a2d",
+    "resources": "sha256:93636dc1cfafa8986a692b6cc74fac85154bb4937c7916d70186340a043103c5"
+  },
   "targetFormat": "@cloudflare/mcp@1.0",
   "producer": { "name": "forge", "version": "0.4.0" },
-  "emitted": ["SearchCatalogItems", "BatchRetrieveInventoryCounts", "SearchOrders"],
-  "customRequired": [],
+  "emitted": {
+    "tools": [
+      "SearchCatalogItems",
+      "RetrieveCatalogObject",
+      "ListCatalog",
+      "BatchRetrieveInventoryCounts",
+      "BatchChangeInventory",
+      "SearchOrders",
+      "RetrieveOrder",
+      "CreateOrder",
+      "SearchCustomers",
+      "RetrieveCustomer",
+      "CreateCustomer",
+      "CreatePaymentLink"
+    ],
+    "authorizationProviders": ["square"],
+    "events": [
+      "order.created",
+      "order.updated",
+      "inventory.count.updated",
+      "catalog.version.updated",
+      "payment.updated"
+    ],
+    "eventChannels": ["square.events"],
+    "ingressAdapters": ["http-webhook", "cloudflare-queue", "kafka"],
+    "resources": ["CatalogObject", "Order", "Customer", "Locations"]
+  },
+  "customRequired": [
+    {
+      "kind": "account-mapping",
+      "provider": "square",
+      "reason": "The API specs do not map MCP principals to merchants."
+    },
+    {
+      "kind": "webhook-verifier",
+      "provider": "square",
+      "reason": "Signature secrets and canonical request URLs are deployment-specific."
+    },
+    {
+      "kind": "event-normalizer",
+      "provider": "square",
+      "reason": "Public event names and tenant policy belong to the application."
+    }
+  ],
   "excluded": [],
   "warnings": []
 }

@@ -14,15 +14,22 @@
   ],
   "queues": {
     "producers": [
-      { "binding": "MCP_EVENTS", "queue": "square-storefront-mcp-events" },
-      { "binding": "MCP_EVENTS_DLQ", "queue": "square-storefront-mcp-events-dlq" },
+      { "binding": "MCP_EVENT_DELIVERY", "queue": "square-storefront-mcp-event-delivery" },
+      { "binding": "MCP_EVENT_DELIVERY_DLQ", "queue": "square-storefront-mcp-event-delivery-dlq" },
     ],
     "consumers": [
       {
-        "queue": "square-storefront-mcp-events",
+        "queue": "square-storefront-mcp-event-delivery",
         "max_batch_size": 10,
         "max_retries": 5,
-        "dead_letter_queue": "square-storefront-mcp-events-dlq",
+        "dead_letter_queue": "square-storefront-mcp-event-delivery-dlq",
+      },
+      {
+        // Forge projects this consumer from AsyncAPI's x-cloudflare-queues binding.
+        "queue": "square-storefront-event-ingress",
+        "max_batch_size": 10,
+        "max_retries": 5,
+        "dead_letter_queue": "square-storefront-event-ingress-dlq",
       },
     ],
   },

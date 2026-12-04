@@ -1,0 +1,124 @@
+{
+  "$schema": "https://schemas.cloudflare.com/mcp/event-document-1.0.json",
+  "formatVersion": "1.0",
+  "documentId": "square-storefront-events",
+  "documentDigest": "sha256:1bacb59eb8653b4cf0313fa4ef022ca8e9971d9fdf2553d597b6df9f5e341a2d",
+  "source": { "format": "asyncapi", "version": "3.0.0", "title": "Square Events" },
+  "channels": {
+    "asyncapi:squareEvents": {
+      "address": "square.events",
+      "messages": [
+        "asyncapi:order.created",
+        "asyncapi:order.updated",
+        "asyncapi:inventory.count.updated",
+        "asyncapi:catalog.version.updated",
+        "asyncapi:payment.updated"
+      ],
+      "bindings": {
+        "kafka": { "topic": "square.events", "bindingVersion": "0.5.0" },
+        "x-cloudflare-queues": {
+          "queue": "square-storefront-event-ingress",
+          "maxBatchSize": 10,
+          "maxRetries": 5,
+          "deadLetterQueue": "square-storefront-event-ingress-dlq"
+        }
+      }
+    }
+  },
+  "operations": {
+    "asyncapi:receiveSquareEvents": {
+      "action": "receive",
+      "channel": "asyncapi:squareEvents",
+      "identity": { "tenant": "$.merchant_id", "eventId": "$.event_id", "occurredAt": "$.created_at" }
+    }
+  },
+  "ingressAdapters": [
+    {
+      "id": "asyncapi:receiveSquareEvents:webhook",
+      "operation": "asyncapi:receiveSquareEvents",
+      "kind": "http-webhook",
+      "path": "/webhooks/square",
+      "method": "POST",
+      "verification": {
+        "kind": "hmac-sha256",
+        "signatureHeader": "x-square-hmacsha256-signature",
+        "secretBinding": "SQUARE_WEBHOOK_SIGNATURE_KEY"
+      }
+    },
+    {
+      "id": "asyncapi:receiveSquareEvents:cloudflare-queue",
+      "operation": "asyncapi:receiveSquareEvents",
+      "kind": "cloudflare-queue",
+      "binding": "x-cloudflare-queues"
+    },
+    {
+      "id": "asyncapi:receiveSquareEvents:kafka",
+      "operation": "asyncapi:receiveSquareEvents",
+      "kind": "kafka",
+      "binding": "kafka"
+    }
+  ],
+  "events": [
+    {
+      "id": "asyncapi:order.created",
+      "sourceType": "order.created",
+      "publicType": "square.order.created",
+      "description": "A Square order was created.",
+      "dataSchema": { "$ref": "#/schemas/orderEvent" }
+    },
+    {
+      "id": "asyncapi:order.updated",
+      "sourceType": "order.updated",
+      "publicType": "square.order.updated",
+      "description": "A Square order changed state.",
+      "dataSchema": { "$ref": "#/schemas/orderEvent" }
+    },
+    {
+      "id": "asyncapi:inventory.count.updated",
+      "sourceType": "inventory.count.updated",
+      "publicType": "square.inventory.count.updated",
+      "description": "A variation inventory count changed.",
+      "dataSchema": { "$ref": "#/schemas/inventoryEvent" }
+    },
+    {
+      "id": "asyncapi:catalog.version.updated",
+      "sourceType": "catalog.version.updated",
+      "publicType": "square.catalog.version.updated",
+      "description": "The seller catalog version changed.",
+      "dataSchema": { "$ref": "#/schemas/catalogEvent" }
+    },
+    {
+      "id": "asyncapi:payment.updated",
+      "sourceType": "payment.updated",
+      "publicType": "square.payment.updated",
+      "description": "A payment changed state.",
+      "dataSchema": { "$ref": "#/schemas/paymentEvent" }
+    }
+  ],
+  "schemas": {
+    "orderEvent": {
+      "type": "object",
+      "properties": { "id": { "type": "string" }, "state": { "type": "string" }, "location_id": { "type": "string" } },
+      "required": ["id", "state", "location_id"]
+    },
+    "inventoryEvent": {
+      "type": "object",
+      "properties": {
+        "catalog_object_id": { "type": "string" },
+        "location_id": { "type": "string" },
+        "quantity": { "type": "number" }
+      },
+      "required": ["catalog_object_id", "location_id", "quantity"]
+    },
+    "catalogEvent": {
+      "type": "object",
+      "properties": { "version": { "type": "integer" } },
+      "required": ["version"]
+    },
+    "paymentEvent": {
+      "type": "object",
+      "properties": { "id": { "type": "string" }, "status": { "type": "string" }, "order_id": { "type": "string" } },
+      "required": ["id", "status"]
+    }
+  }
+}

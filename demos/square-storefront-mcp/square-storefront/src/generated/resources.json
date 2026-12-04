@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schemas.cloudflare.com/mcp/resource-document-1.0.json",
+  "formatVersion": "1.0",
+  "documentId": "square-storefront-resources",
+  "documentDigest": "sha256:93636dc1cfafa8986a692b6cc74fac85154bb4937c7916d70186340a043103c5",
+  "resources": [
+    {
+      "id": "openapi-resource:CatalogObject",
+      "uriTemplate": "square://catalog/{object_id}",
+      "name": "Square catalog object",
+      "description": "A product, variation, category, modifier, tax, or discount from the connected catalog.",
+      "mimeType": "application/json",
+      "read": {
+        "tool": "openapi:RetrieveCatalogObject",
+        "input": { "object_id": "{object_id}", "include_related_objects": true }
+      }
+    },
+    {
+      "id": "openapi-resource:Order",
+      "uriTemplate": "square://orders/{order_id}",
+      "name": "Square order",
+      "description": "The current representation of one Square order.",
+      "mimeType": "application/json",
+      "read": { "tool": "openapi:RetrieveOrder", "input": { "order_id": "{order_id}" } }
+    },
+    {
+      "id": "openapi-resource:Customer",
+      "uriTemplate": "square://customers/{customer_id}",
+      "name": "Square customer",
+      "description": "A customer profile from the connected Square account.",
+      "mimeType": "application/json",
+      "read": { "tool": "openapi:RetrieveCustomer", "input": { "customer_id": "{customer_id}" } }
+    },
+    {
+      "id": "openapi-resource:Locations",
+      "uri": "square://locations",
+      "name": "Square locations",
+      "description": "Locations available through the connected Square grant.",
+      "mimeType": "application/json",
+      "read": {
+        "execution": { "kind": "http", "method": "GET", "server": "square", "path": "/v2/locations" },
+        "security": { "provider": "square", "scopes": ["MERCHANT_PROFILE_READ"] }
+      }
+    }
+  ]
+}
