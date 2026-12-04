@@ -356,16 +356,13 @@ No breaking changes detected.
 
 Next:
   forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
-  forge cli verify
-  forge mcp verify
   forge mcp deploy
 ```
 
 `forge diff` explains the meaning of the change and supports review or CI. The
-affected CLI target is run and explicitly verified again through the mock API
-so the new mapping is covered. `forge mcp verify` verifies the changed MCP build
-before `forge mcp deploy` shows the deployment plan. The help text suggests
-that `forge watch` could later provide continuous
+affected CLI target is run once with the new filter so the mapping is visible.
+The demo then moves directly to deployment instead of repeating the verification
+beat. The help text suggests that `forge watch` could later provide continuous
 regeneration, but the demo binary does not implement or invoke it.
 
 ### 9. Deploy the MCP server

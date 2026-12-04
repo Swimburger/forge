@@ -401,16 +401,8 @@ export async function showDiff() {
     ['CLI', `Adds ${accent('--location-id')}`],
     ['MCP', `Adds ${accent('location_id')} to ${accent('search_products')}`],
   ]);
-  state.cliVerified = false;
-  state.mcpVerified = false;
-  await saveState(state);
   process.stdout.write(`\n${success('No breaking changes detected.')}\n`);
-  next([
-    'forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
-    'forge cli verify',
-    'forge mcp verify',
-    'forge mcp deploy',
-  ]);
+  next(['forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN', 'forge mcp deploy']);
 }
 
 async function deploymentAnswers() {

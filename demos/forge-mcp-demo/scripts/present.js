@@ -34,8 +34,6 @@ const commands = [
   'pnpm --dir .. prepare:diff',
   'forge diff',
   'forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
-  'forge cli verify',
-  'forge mcp verify',
   'forge mcp deploy',
 ];
 

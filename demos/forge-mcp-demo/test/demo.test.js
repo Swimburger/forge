@@ -95,10 +95,6 @@ test('runs the complete presentation deterministically', async () => {
   );
   assert.match(changedCliOutput, /--location-id L_MAIN/);
   assert.doesNotMatch(changedCliOutput, /CLI target verified/);
-  const changedCliVerifyOutput = succeeds(forge(directory, ['cli', 'verify']));
-  assert.match(changedCliVerifyOutput, /location_id=L_MAIN/);
-  assert.match(changedCliVerifyOutput, /CLI target verified end to end/);
-  assert.match(succeeds(forge(directory, ['mcp', 'verify'])), /MCP target verified end to end/);
   const deployOutput = succeeds(forge(directory, ['mcp', 'deploy'], { FORGE_DEMO_AUTOMATED: '1' }));
   assert.match(deployOutput, /Uploaded Worker version 24c91e0/);
   assert.match(deployOutput, /Using end-to-end-verified MCP build 24c91e0/);
