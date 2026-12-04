@@ -1,0 +1,8 @@
+openapi: 3.1.0
+info: { title: Square Orders, version: 1.0.0 }
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      responses:
+        '202': { description: Order accepted }

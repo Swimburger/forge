@@ -1,0 +1,10 @@
+openapi: 3.1.0
+info: { title: Square Customers, version: 1.0.0 }
+paths:
+  /customers/{customerId}:
+    get:
+      operationId: getCustomer
+      parameters:
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Customer }

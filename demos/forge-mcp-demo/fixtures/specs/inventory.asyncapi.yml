@@ -1,0 +1,7 @@
+asyncapi: 3.0.0
+info: { title: Square Inventory Events, version: 1.0.0 }
+channels:
+  lowStock:
+    address: inventory/low-stock
+    messages:
+      lowStock: { $ref: '#/components/messages/missingLowStock' }

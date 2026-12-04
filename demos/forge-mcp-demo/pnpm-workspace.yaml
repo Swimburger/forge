@@ -1,0 +1,7 @@
+packages:
+  - .
+
+verifyDepsBeforeRun: false
+
+allowBuilds:
+  '@modelcontextprotocol/inspector': true

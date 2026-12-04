@@ -1,0 +1,11 @@
+asyncapi: 3.0.0
+info: { title: Square Order Events, version: 1.0.0 }
+channels:
+  orderUpdated:
+    address: orders/{orderId}/updated
+    messages:
+      orderUpdated: { $ref: '#/components/messages/orderUpdated' }
+components:
+  messages:
+    orderUpdated:
+      payload: { type: object, properties: { status: { type: string } } }

@@ -1,0 +1,11 @@
+type Product {
+  id: ID!
+  name: String!
+  price: Float!
+  availableSizes: [String!]!
+}
+
+type Query {
+  products(query: String!, limit: Int = 10): [Product!]!
+  recommendations(productId: ID!): [Product!]!
+}

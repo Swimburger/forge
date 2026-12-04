@@ -1,0 +1,11 @@
+{
+  "openrpc": "1.3.2",
+  "info": { "title": "Store Warehouse", "version": "1.0.0" },
+  "methods": [
+    {
+      "name": "warehouse.reserve",
+      "params": [{ "name": "sku", "schema": { "type": "string" } }],
+      "result": { "name": "reservation", "schema": { "type": "string" } }
+    }
+  ]
+}
