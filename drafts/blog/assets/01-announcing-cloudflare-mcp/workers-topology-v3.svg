@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" viewBox="0 0 1600 780" role="img" aria-labelledby="title desc">
+  <title id="title">MCP Framework on Workers connected to Cloudflare services</title>
+  <desc id="desc">The MCP Framework on Workers connects through bindings to D1, Queues, secrets, scheduled handlers, logs, traces, and the Workers runtime.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#07111f"/>
+      <stop offset="1" stop-color="#16132c"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffb23f"/>
+      <stop offset="1" stop-color="#f48120"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#f48120" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#f48120" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#8aa4c5" stroke-opacity=".055"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="780" rx="30" fill="url(#bg)"/>
+  <rect width="1600" height="780" rx="30" fill="url(#grid)"/>
+  <circle cx="800" cy="390" r="360" fill="url(#halo)"/>
+
+  <g font-family="Inter, SF Pro Display, system-ui, sans-serif">
+    <!-- Bindings -->
+    <g stroke="#59d9ff" stroke-width="3" stroke-opacity=".7" fill="none">
+      <path d="M800 290V175"/>
+      <path d="M615 320L480 190"/>
+      <path d="M985 320l135-130"/>
+      <path d="M580 380H425"/>
+      <path d="M1020 380h155"/>
+      <path d="M640 470L495 620"/>
+      <path d="M960 470l145 150"/>
+    </g>
+    <g fill="#59d9ff">
+      <circle cx="800" cy="230" r="6"/>
+      <circle cx="548" cy="255" r="6"/>
+      <circle cx="1052" cy="255" r="6"/>
+      <circle cx="500" cy="380" r="6"/>
+      <circle cx="1100" cy="380" r="6"/>
+      <circle cx="565" cy="548" r="6"/>
+      <circle cx="1035" cy="548" r="6"/>
+    </g>
+
+    <!-- Framework -->
+    <g transform="translate(580 290)">
+      <rect width="440" height="180" rx="38" fill="#12233a" stroke="url(#orange)" stroke-width="4"/>
+      <rect x="34" y="34" width="372" height="112" rx="22" fill="url(#orange)"/>
+      <text x="220" y="82" text-anchor="middle" fill="#2b1606" font-size="27" font-weight="850">MCP FRAMEWORK</text>
+      <text x="220" y="116" text-anchor="middle" fill="#2b1606" font-size="21" font-weight="750">ON WORKERS</text>
+    </g>
+
+    <!-- D1 -->
+    <g transform="translate(650 70)">
+      <rect width="300" height="112" rx="24" fill="#13243a" stroke="#33c6a6" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#173f48" stroke="#33c6a6"/>
+      <ellipse cx="52" cy="46" rx="15" ry="6" fill="none" stroke="#5ee6c7" stroke-width="2.5"/>
+      <path d="M37 46v18c0 4 7 7 15 7s15-3 15-7V46M37 55c0 4 7 7 15 7s15-3 15-7" fill="none" stroke="#5ee6c7" stroke-width="2.5"/>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">D1</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">grants · events · outbox</text>
+    </g>
+
+    <!-- Queues -->
+    <g transform="translate(170 100)">
+      <rect width="310" height="112" rx="24" fill="#13243a" stroke="#f48120" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#4b2c17" stroke="#f48120"/>
+      <g fill="none" stroke="#ffb23f" stroke-width="2.5" stroke-linecap="round">
+        <rect x="37" y="39" width="30" height="8" rx="4"/>
+        <rect x="37" y="52" width="30" height="8" rx="4"/>
+        <rect x="37" y="65" width="30" height="8" rx="4"/>
+      </g>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">Queues</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">delivery · retries</text>
+    </g>
+
+    <!-- Secrets -->
+    <g transform="translate(1120 100)">
+      <rect width="310" height="112" rx="24" fill="#13243a" stroke="#7867e8" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#29285b" stroke="#7867e8"/>
+      <circle cx="45" cy="52" r="8" fill="none" stroke="#b4aaff" stroke-width="3"/>
+      <path d="M53 52h16M63 52v7M68 52v5" stroke="#b4aaff" stroke-width="3" stroke-linecap="round"/>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">Secrets</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">credentials · signing keys</text>
+    </g>
+
+    <!-- Scheduled handlers -->
+    <g transform="translate(115 324)">
+      <rect width="310" height="112" rx="24" fill="#13243a" stroke="#2f80ed" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#15365d" stroke="#2f80ed"/>
+      <circle cx="52" cy="56" r="16" fill="none" stroke="#70b1ff" stroke-width="2.5"/>
+      <path d="M52 46v11l8 5" fill="none" stroke="#70b1ff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">Scheduled</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">outbox recovery</text>
+    </g>
+
+    <!-- Logs -->
+    <g transform="translate(1175 324)">
+      <rect width="310" height="112" rx="24" fill="#13243a" stroke="#a893ff" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#29285b" stroke="#7867e8"/>
+      <path d="M41 38h17l8 8v28H41zM58 38v9h8M47 55h13M47 62h13M47 69h9" fill="none" stroke="#b4aaff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">Logs</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">requests · deliveries</text>
+    </g>
+
+    <!-- Traces -->
+    <g transform="translate(200 602)">
+      <rect width="310" height="112" rx="24" fill="#13243a" stroke="#59d9ff" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#15364b" stroke="#59d9ff"/>
+      <path d="M40 43l12 13 12-12M52 56v14" fill="none" stroke="#75e3ff" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="40" cy="43" r="4" fill="#75e3ff"/><circle cx="64" cy="44" r="4" fill="#75e3ff"/><circle cx="52" cy="70" r="4" fill="#75e3ff"/>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">Traces</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">request · queue · callback</text>
+    </g>
+
+    <!-- Workers runtime -->
+    <g transform="translate(1090 602)">
+      <rect width="310" height="112" rx="24" fill="#13243a" stroke="#ffb23f" stroke-width="2"/>
+      <circle cx="52" cy="56" r="29" fill="#4b2c17" stroke="#f48120"/>
+      <path d="M41 68l10-15h-8l17-20-5 15h9z" fill="#ffb23f" stroke="#ffd18b" stroke-width="1.2" stroke-linejoin="round"/>
+      <text x="98" y="49" fill="#fff" font-size="21" font-weight="750">Workers runtime</text>
+      <text x="98" y="77" fill="#9fb4cc" font-size="15">HTTP · queue · cron</text>
+    </g>
+  </g>
+</svg>

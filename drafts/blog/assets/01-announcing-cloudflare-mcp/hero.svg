@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Cloudflare MCP Framework</title>
+  <desc id="desc">The Cloudflare MCP Framework connects popular MCP clients to your API through tools, authentication, and events. It is built for Cloudflare Workers with a portable Web Standards core.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset=".55" stop-color="#0c1a2d"/>
+      <stop offset="1" stop-color="#17132c"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffb43e"/>
+      <stop offset="1" stop-color="#f48120"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#172c49"/>
+      <stop offset="1" stop-color="#0d1c31"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#f48120" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#f48120" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#8aa4c5" stroke-opacity=".07"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#59d9ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" rx="36" fill="url(#bg)"/>
+  <rect width="1600" height="900" rx="36" fill="url(#grid)"/>
+  <circle cx="800" cy="500" r="430" fill="url(#halo)"/>
+
+  <g font-family="Inter, SF Pro Display, system-ui, sans-serif">
+    <text x="800" y="108" text-anchor="middle" fill="#f7fbff" font-size="66" font-weight="800" letter-spacing="-1">Cloudflare <tspan fill="#ff9d2e">MCP Framework</tspan></text>
+    <text x="800" y="164" text-anchor="middle" font-size="27" font-weight="600">
+      <tspan fill="#ffad37">Built for Cloudflare Workers.</tspan>
+      <tspan fill="#8ca5c1">&#160; Portable across clouds and self-hosted.</tspan>
+    </text>
+
+    <g transform="translate(62 302)">
+      <rect width="310" height="290" rx="28" fill="#0f2037" stroke="#4d6c8e" stroke-width="2"/>
+      <text x="28" y="42" fill="#8ca5c1" font-size="16" font-weight="750" letter-spacing="2">MCP CLIENTS</text>
+      <g transform="translate(24 68)">
+        <rect width="262" height="54" rx="15" fill="#172d49" stroke="#d9895b" stroke-opacity=".6"/>
+        <g transform="translate(28 27)" stroke="#e79a6d" stroke-width="3" stroke-linecap="round">
+          <path d="M-10 0h20M0-10v20M-7-7L7 7M7-7L-7 7"/>
+        </g>
+        <text x="56" y="35" fill="#f7fbff" font-size="19" font-weight="650">Claude</text>
+      </g>
+      <g transform="translate(24 130)">
+        <rect width="262" height="54" rx="15" fill="#172d49" stroke="#7bd6c2" stroke-opacity=".6"/>
+        <g transform="translate(28 27)" fill="none" stroke="#7bd6c2" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M0-12l10 6v12L0 12-10 6V-6z"/>
+          <path d="M-10-6L0 0l10-6M0 0v12"/>
+        </g>
+        <text x="56" y="35" fill="#f7fbff" font-size="19" font-weight="650">Codex</text>
+      </g>
+      <g transform="translate(24 192)">
+        <rect width="262" height="54" rx="15" fill="#172d49" stroke="#a996ff" stroke-opacity=".6"/>
+        <path d="M21 15l20 20-11 1-6 10z" fill="#a996ff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+        <text x="56" y="35" fill="#f7fbff" font-size="19" font-weight="650">Cursor</text>
+      </g>
+      <text x="155" y="272" text-anchor="middle" fill="#738ca8" font-size="14">and any MCP-compatible client</text>
+    </g>
+
+    <g transform="translate(1228 350)">
+      <rect width="310" height="194" rx="28" fill="#0f2037" stroke="#43d5b6" stroke-width="2"/>
+      <circle cx="74" cy="82" r="42" fill="#173c48" stroke="#43d5b6" stroke-width="2"/>
+      <path d="M68 63l-17 19 17 19M80 63l17 19-17 19" fill="none" stroke="#55e0c2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="132" y="76" fill="#f7fbff" font-size="29" font-weight="800">Your API</text>
+      <text x="132" y="108" fill="#9fb4cc" font-size="17">data + actions</text>
+      <rect x="28" y="144" width="254" height="2" rx="1" fill="#29455e"/>
+      <text x="155" y="174" text-anchor="middle" fill="#73d9c5" font-size="14" font-weight="650" letter-spacing="1">ANY PROVIDER · ANY HOST</text>
+    </g>
+
+    <path d="M382 447C426 447 439 466 478 466" fill="none" stroke="#59d9ff" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path d="M1122 466c39 0 52-19 96-19" fill="none" stroke="#59d9ff" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <circle cx="426" cy="451" r="7" fill="#59d9ff" filter="url(#glow)"/>
+    <circle cx="1174" cy="451" r="7" fill="#59d9ff" filter="url(#glow)"/>
+
+    <g transform="translate(478 248)" filter="url(#glow)">
+      <rect width="644" height="442" rx="38" fill="url(#core)" stroke="url(#orange)" stroke-width="3"/>
+      <rect x="30" y="28" width="584" height="70" rx="20" fill="url(#orange)"/>
+      <text x="322" y="72" text-anchor="middle" fill="#251204" font-size="27" font-weight="850" letter-spacing="1">YOUR MCP APPLICATION</text>
+
+      <g transform="translate(30 126)">
+        <rect width="178" height="156" rx="22" fill="#172d49" stroke="#ffad37" stroke-opacity=".82"/>
+        <circle cx="89" cy="47" r="26" fill="#f48120"/>
+        <path d="M80 34a11 11 0 0011 15l11 11-7 7-11-11a11 11 0 01-14-13l7 7 7-7z" fill="#fff"/>
+        <text x="89" y="104" text-anchor="middle" fill="#fff" font-size="20" font-weight="750">TOOLS</text>
+        <text x="89" y="132" text-anchor="middle" fill="#9fb4cc" font-size="14">compose · execute</text>
+      </g>
+
+      <g transform="translate(233 126)">
+        <rect width="178" height="156" rx="22" fill="#172d49" stroke="#59d9ff" stroke-opacity=".82"/>
+        <circle cx="89" cy="47" r="26" fill="#2f80ed"/>
+        <path d="M89 28l16 7v12c0 11-7 18-16 22-9-4-16-11-16-22V35z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="89" cy="46" r="4" fill="#fff"/>
+        <path d="M89 50v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <text x="89" y="104" text-anchor="middle" fill="#fff" font-size="20" font-weight="750">AUTH</text>
+        <text x="89" y="132" text-anchor="middle" fill="#9fb4cc" font-size="14">authorize · grant</text>
+      </g>
+
+      <g transform="translate(436 126)">
+        <rect width="178" height="156" rx="22" fill="#172d49" stroke="#a996ff" stroke-opacity=".82"/>
+        <circle cx="89" cy="47" r="26" fill="#7867e8"/>
+        <circle cx="89" cy="47" r="4" fill="#fff"/>
+        <path d="M80 38a13 13 0 010 18M98 38a13 13 0 010 18M74 32a21 21 0 010 30M104 32a21 21 0 010 30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <text x="89" y="104" text-anchor="middle" fill="#fff" font-size="20" font-weight="750">EVENTS</text>
+        <text x="89" y="132" text-anchor="middle" fill="#9fb4cc" font-size="14">persist · deliver</text>
+      </g>
+
+      <g transform="translate(30 312)">
+        <rect width="584" height="48" rx="14" fill="#102e48" stroke="#59d9ff" stroke-opacity=".55"/>
+        <circle cx="25" cy="24" r="6" fill="#59d9ff"/>
+        <text x="44" y="30" fill="#d9f5ff" font-size="16" font-weight="700">PORTABLE CORE</text>
+        <text x="190" y="30" fill="#9fb4cc" font-size="15">Web Standards · official MCP SDK</text>
+      </g>
+      <g transform="translate(30 370)">
+        <rect width="584" height="48" rx="14" fill="#3a2717" stroke="#f48120" stroke-opacity=".75"/>
+        <circle cx="25" cy="24" r="6" fill="#ff9d2e"/>
+        <text x="44" y="30" fill="#ffe5c7" font-size="16" font-weight="700">WORKERS ADAPTER</text>
+        <text x="222" y="30" fill="#d5b896" font-size="15">D1 · Queues · Secrets · Logs · Traces</text>
+      </g>
+    </g>
+
+    <g transform="translate(300 756)">
+      <rect width="1000" height="82" rx="25" fill="#0d192b" stroke="#334c68"/>
+      <text x="54" y="32" fill="#8ca5c1" font-size="14" font-weight="700" letter-spacing="2">DEPLOY ON</text>
+      <g transform="translate(180 16)">
+        <rect width="288" height="50" rx="16" fill="#3b2716" stroke="#f48120"/>
+        <path d="M25 30c2-9 9-14 17-12 4-8 17-7 21 2 8-1 14 5 14 12H25z" fill="#ff9d2e"/>
+        <text x="93" y="32" fill="#fff0dd" font-size="17" font-weight="750">Cloudflare Workers</text>
+      </g>
+      <g transform="translate(486 16)">
+        <rect width="146" height="50" rx="16" fill="#13283f" stroke="#50769b"/>
+        <text x="73" y="32" text-anchor="middle" fill="#dce8f5" font-size="16">Your cloud</text>
+      </g>
+      <g transform="translate(650 16)">
+        <rect width="162" height="50" rx="16" fill="#13283f" stroke="#50769b"/>
+        <text x="81" y="32" text-anchor="middle" fill="#dce8f5" font-size="16">Self-hosted</text>
+      </g>
+      <text x="954" y="49" text-anchor="end" fill="#59d9ff" font-size="13" font-weight="700" letter-spacing="1">SAME APP MODEL</text>
+    </g>
+  </g>
+</svg>

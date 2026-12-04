@@ -1,0 +1,13 @@
+{
+  "name": "square-storefront-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "mcp dev",
+    "deploy": "mcp deploy"
+  },
+  "dependencies": {
+    "@cloudflare/mcp": "0.1.0-rfc"
+  }
+}

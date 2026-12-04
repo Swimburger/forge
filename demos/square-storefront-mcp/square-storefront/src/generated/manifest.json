@@ -1,0 +1,10 @@
+{
+  "sourceDigest": "sha256:ebd7180dde19046daeb9e51a096b0c2e656175c472515f50d154a60b515c076f",
+  "documentDigest": "sha256:7b81605c8f04b33dc654b1e701c5cb7997e7f14983768e89767986e7563d81cf",
+  "targetFormat": "@cloudflare/mcp@1.0",
+  "producer": { "name": "forge", "version": "0.4.0" },
+  "emitted": ["SearchCatalogItems", "BatchRetrieveInventoryCounts", "SearchOrders"],
+  "customRequired": [],
+  "excluded": [],
+  "warnings": []
+}

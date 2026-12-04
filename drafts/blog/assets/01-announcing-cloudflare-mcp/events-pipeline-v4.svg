@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="340" viewBox="0 0 1600 340" role="img" aria-labelledby="title desc">
+  <title id="title">MCP event persistence and delivery pipeline</title>
+  <desc id="desc">An upstream webhook is verified, normalized, and persisted with an outbox record. Asynchronous work is then queued, matched to authorized subscriptions, and delivered.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#07111f"/>
+      <stop offset="1" stop-color="#101b31"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#59d9ff"/>
+    </marker>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#8aa4c5" stroke-opacity=".055"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="340" rx="30" fill="url(#bg)"/>
+  <rect width="1600" height="340" rx="30" fill="url(#grid)"/>
+
+  <g font-family="Inter, SF Pro Display, system-ui, sans-serif">
+    <text x="45" y="48" fill="#7189a5" font-size="14" font-weight="750" letter-spacing="2">HTTP REQUEST</text>
+    <line x1="45" y1="62" x2="885" y2="62" stroke="#2f80ed" stroke-width="2"/>
+    <text x="925" y="48" fill="#7189a5" font-size="14" font-weight="750" letter-spacing="2">ASYNCHRONOUS DELIVERY</text>
+    <line x1="925" y1="62" x2="1555" y2="62" stroke="#f48120" stroke-width="2"/>
+
+    <g transform="translate(45 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#7867e8" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#7867e8"/>
+      <path d="M23 32h18M32 23v18" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Webhook</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">upstream event</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">signed payload</text>
+    </g>
+
+    <g transform="translate(265 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#2f80ed" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#2f80ed"/>
+      <path d="M24 32l6 6 11-14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Verify</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">signature</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">deduplicate</text>
+    </g>
+
+    <g transform="translate(485 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#2f80ed" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#2f80ed"/>
+      <path d="M23 27h18M23 32h12M23 37h15" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Normalize</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">provider payload</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">application event</text>
+    </g>
+
+    <g transform="translate(705 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#43d5b6" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#29aa90"/>
+      <path d="M23 25h18v14H23zM26 29h12M26 34h8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Persist</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">occurrence + outbox</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">one transaction</text>
+    </g>
+
+    <g transform="translate(925 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#f48120" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#f48120"/>
+      <text x="32" y="38" text-anchor="middle" fill="#fff" font-size="15" font-weight="850">Q</text>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Queue</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">event reference</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">retryable work</text>
+    </g>
+
+    <g transform="translate(1145 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#2f80ed" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#2f80ed"/>
+      <path d="M32 21l11 5v8c0 7-5 12-11 15-6-3-11-8-11-15v-8z" fill="none" stroke="#fff" stroke-width="2"/>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Authorize</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">match subscriptions</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">recheck access</text>
+    </g>
+
+    <g transform="translate(1365 102)">
+      <rect width="190" height="154" rx="22" fill="#14263f" stroke="#7867e8" stroke-width="2"/>
+      <circle cx="32" cy="32" r="17" fill="#7867e8"/>
+      <circle cx="32" cy="32" r="3" fill="#fff"/>
+      <path d="M25 25a10 10 0 010 14M39 25a10 10 0 010 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+      <text x="22" y="79" fill="#f7fbff" font-size="19" font-weight="750">Deliver</text>
+      <text x="22" y="107" fill="#aebfd2" font-size="14">signed callback</text>
+      <text x="22" y="132" fill="#7189a5" font-size="13">or cursor pull</text>
+    </g>
+
+    <path d="M239 179h12" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M459 179h12" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M679 179h12" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M899 179h12" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M1119 179h12" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    <path d="M1339 179h12" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+
+    <text x="800" y="304" text-anchor="middle" fill="#7189a5" font-size="13">request returns after persistence</text>
+  </g>
+</svg>

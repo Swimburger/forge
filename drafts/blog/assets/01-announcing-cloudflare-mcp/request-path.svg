@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="400" viewBox="0 0 1400 400" role="img" aria-labelledby="title desc">
+  <title id="title">Cloudflare MCP separates client identity from API credentials</title>
+  <desc id="desc">MCP clients authenticate to Cloudflare MCP. Cloudflare MCP separately resolves credentials for your API across a second trust boundary.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#07111f"/>
+      <stop offset="1" stop-color="#15142d"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffb43e"/>
+      <stop offset="1" stop-color="#f48120"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#f48120" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#f48120" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#8aa4c5" stroke-opacity=".06"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0 0l10 5-10 5z" fill="#59d9ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="400" rx="30" fill="url(#bg)"/>
+  <rect width="1400" height="400" rx="30" fill="url(#grid)"/>
+  <circle cx="700" cy="220" r="270" fill="url(#halo)"/>
+
+  <g font-family="Inter, SF Pro Display, system-ui, sans-serif">
+    <g transform="translate(48 120)">
+      <rect width="308" height="150" rx="26" fill="#102039" stroke="#8174ec" stroke-width="2"/>
+      <circle cx="72" cy="75" r="36" fill="#252958" stroke="#a996ff" stroke-width="2"/>
+      <circle cx="61" cy="67" r="6" fill="#fff"/>
+      <circle cx="83" cy="67" r="6" fill="#fff"/>
+      <circle cx="72" cy="87" r="6" fill="#fff"/>
+      <path d="M66 72l3 10M78 72l-3 10" stroke="#a996ff" stroke-width="3" stroke-linecap="round"/>
+      <text x="126" y="69" fill="#f7fbff" font-size="25" font-weight="750">MCP clients</text>
+      <text x="126" y="100" fill="#9fb4cc" font-size="16">agents and apps</text>
+    </g>
+
+    <g transform="translate(488 72)">
+      <rect width="424" height="246" rx="30" fill="#142741" stroke="url(#orange)" stroke-width="3"/>
+      <rect x="24" y="24" width="376" height="66" rx="18" fill="url(#orange)"/>
+      <text x="212" y="66" text-anchor="middle" fill="#281405" font-size="27" font-weight="850">@cloudflare/mcp</text>
+
+      <g transform="translate(32 112)">
+        <circle cx="20" cy="18" r="18" fill="#2f80ed"/>
+        <path d="M20 7l11 5v8c0 8-5 13-11 16-6-3-11-8-11-16v-8z" fill="none" stroke="#fff" stroke-width="2"/>
+        <text x="52" y="24" fill="#f7fbff" font-size="17" font-weight="700">Authenticate the MCP client</text>
+      </g>
+      <g transform="translate(32 158)">
+        <circle cx="20" cy="18" r="18" fill="#7867e8"/>
+        <path d="M11 18h18M20 9v18" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <text x="52" y="24" fill="#f7fbff" font-size="17" font-weight="700">Authorize the requested tool</text>
+      </g>
+      <g transform="translate(32 204)">
+        <circle cx="20" cy="18" r="18" fill="#f48120"/>
+        <circle cx="16" cy="17" r="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <path d="M22 17h10m-4 0v5" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="52" y="24" fill="#f7fbff" font-size="17" font-weight="700">Resolve the API grant</text>
+      </g>
+    </g>
+
+    <g transform="translate(1044 120)">
+      <rect width="308" height="150" rx="26" fill="#102039" stroke="#43d5b6" stroke-width="2"/>
+      <circle cx="68" cy="75" r="38" fill="#173c48" stroke="#43d5b6" stroke-width="2"/>
+      <path d="M62 57L46 75l16 18M74 57l16 18-16 18" fill="none" stroke="#55e0c2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="126" y="69" fill="#f7fbff" font-size="28" font-weight="800">Your API</text>
+      <text x="126" y="100" fill="#9fb4cc" font-size="16">accepts its credential</text>
+    </g>
+
+    <path d="M370 195h92" stroke="#59d9ff" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <path d="M938 195h80" stroke="#59d9ff" stroke-width="5" stroke-linecap="round" marker-end="url(#arrow)"/>
+    <text x="416" y="172" text-anchor="middle" fill="#59d9ff" font-size="13" font-weight="750" letter-spacing="1">MCP TOKEN</text>
+    <text x="978" y="164" text-anchor="middle" fill="#59d9ff" font-size="12" font-weight="750" letter-spacing=".5">API CREDENTIAL</text>
+
+    <g transform="translate(280 338)">
+      <rect width="840" height="42" rx="16" fill="#0d192b" stroke="#334c68"/>
+      <circle cx="30" cy="21" r="6" fill="#59d9ff"/>
+      <text x="50" y="27" fill="#d8e6f5" font-size="15">Client identity, tool policy, and API authorization remain separate—and independently revocable.</text>
+    </g>
+  </g>
+</svg>

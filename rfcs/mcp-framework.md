@@ -43,8 +43,8 @@ optional producer of compatible tool documents.
 
 ## Goals
 
-- Make a newly initialized MCP server run locally and deploy to Workers without
-  handwritten infrastructure wiring.
+- Make a newly initialized MCP application testable locally, with explicit
+  platform profiles that add deployment wiring.
 - Support completely handwritten tools without Forge or OpenAPI.
 - Keep the portable core independent of Workers, Node, Express, Hono, and Forge.
 - Preserve direct access to the official MCP SDK and all of its capabilities.
@@ -423,16 +423,30 @@ restricts redirects, and rejects forbidden destinations. The Workers adapter
 must document how it enforces outbound callback policy rather than merely
 claiming SSRF prevention.
 
-## Workers initialization
+## Initialization and platform profiles
 
-The framework initializer creates a complete Workers project:
+The framework initializer creates a portable application without choosing a
+deployment platform:
 
 ```sh
 # Placeholder until the project and CLI are named.
 npx <framework-cli> create
 ```
 
-The generated project includes:
+The default project includes:
+
+- portable application and tool-composition modules;
+- deterministic in-memory adapters;
+- unit tests;
+- a smoke test that initializes an MCP client and lists tools.
+
+Platform support is explicit. The Workers profile is selected with a flag:
+
+```sh
+npx <framework-cli> create --platform workers
+```
+
+The Workers profile additionally includes:
 
 - a Worker Streamable HTTP entrypoint;
 - stateless transport configuration by default;
@@ -440,16 +454,20 @@ The generated project includes:
 - Queue producer, consumer, retry, and dead-letter configuration;
 - outbox recovery scheduling;
 - secret and wrapping-key setup instructions;
-- local in-memory or emulated adapters;
 - structured logs and traces;
-- unit and runtime tests;
-- a smoke test that initializes an MCP client and lists tools.
+- Workers runtime tests.
+
+Other cloud providers and infrastructure vendors can publish platform profiles
+against the same public adapter contracts. A profile adds host and provisioning
+files; it does not fork the portable application model or require a
+provider-specific branch in the framework core.
 
 Initialization creates source and configuration files but does not silently
 create cloud resources or authenticate to an account. A separate documented
 provision/deploy step creates resources, binds them, applies migrations, and
 checks required secrets. The command must report exactly which operations are
-local and which mutate a Cloudflare account.
+local and which mutate external infrastructure. The Workers profile reports
+which operations mutate a Cloudflare account.
 
 Generated starter files become application-owned after initialization. Runtime
 storage schemas therefore have explicit versions and forward-compatible

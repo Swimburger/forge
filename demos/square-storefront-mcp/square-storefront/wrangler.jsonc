@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "square-storefront-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "MCP_STATE",
+      "database_name": "square-storefront-mcp",
+      "database_id": "replace-during-provisioning",
+      "migrations_dir": "node_modules/@cloudflare/mcp/workers/migrations",
+    },
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "MCP_EVENTS", "queue": "square-storefront-mcp-events" },
+      { "binding": "MCP_EVENTS_DLQ", "queue": "square-storefront-mcp-events-dlq" },
+    ],
+    "consumers": [
+      {
+        "queue": "square-storefront-mcp-events",
+        "max_batch_size": 10,
+        "max_retries": 5,
+        "dead_letter_queue": "square-storefront-mcp-events-dlq",
+      },
+    ],
+  },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+  },
+}

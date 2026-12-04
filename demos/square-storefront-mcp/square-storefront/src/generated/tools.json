@@ -1,0 +1,130 @@
+{
+  "$schema": "https://schemas.cloudflare.com/mcp/tool-document-1.0.json",
+  "formatVersion": "1.0",
+  "documentId": "square-storefront",
+  "documentDigest": "sha256:7b81605c8f04b33dc654b1e701c5cb7997e7f14983768e89767986e7563d81cf",
+  "producer": { "name": "forge", "version": "0.4.0" },
+  "source": { "title": "Square APIs", "version": "2026-10-16" },
+  "tools": [
+    {
+      "id": "openapi:SearchCatalogItems",
+      "name": "catalog_searchCatalogItems",
+      "title": "Search products",
+      "description": "Search the connected seller's Square catalog.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "text_filter": { "type": "string" },
+              "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+            },
+            "required": ["text_filter"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["body"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": { "items": { "type": "array", "items": { "type": "object" } } },
+        "required": ["items"],
+        "additionalProperties": true
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "execution": {
+        "kind": "http",
+        "method": "POST",
+        "server": "square",
+        "path": "/v2/catalog/search-catalog-items",
+        "parameters": [],
+        "body": { "from": "body", "mediaTypes": ["application/json"] }
+      },
+      "security": { "provider": "square", "scopes": ["ITEMS_READ"] },
+      "x-forge": { "operationId": "SearchCatalogItems", "pointer": "#/paths/~1v2~1catalog~1search-catalog-items/post" }
+    },
+    {
+      "id": "openapi:BatchRetrieveInventoryCounts",
+      "name": "inventory_batchRetrieveInventoryCounts",
+      "title": "Check inventory",
+      "description": "Retrieve inventory counts for a Square catalog variation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "catalog_object_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "location_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            },
+            "required": ["catalog_object_ids", "location_ids"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["body"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": { "counts": { "type": "array", "items": { "type": "object" } } },
+        "required": ["counts"],
+        "additionalProperties": true
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "execution": {
+        "kind": "http",
+        "method": "POST",
+        "server": "square",
+        "path": "/v2/inventory/counts/batch-retrieve",
+        "parameters": [],
+        "body": { "from": "body", "mediaTypes": ["application/json"] }
+      },
+      "security": { "provider": "square", "scopes": ["INVENTORY_READ"] },
+      "x-forge": {
+        "operationId": "BatchRetrieveInventoryCounts",
+        "pointer": "#/paths/~1v2~1inventory~1counts~1batch-retrieve/post"
+      }
+    },
+    {
+      "id": "openapi:SearchOrders",
+      "name": "orders_searchOrders",
+      "title": "List orders",
+      "description": "List recent orders for one Square location.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "location_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+              "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+            },
+            "required": ["location_ids"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["body"],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": { "orders": { "type": "array", "items": { "type": "object" } } },
+        "required": ["orders"],
+        "additionalProperties": true
+      },
+      "annotations": { "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": true },
+      "execution": {
+        "kind": "http",
+        "method": "POST",
+        "server": "square",
+        "path": "/v2/orders/search",
+        "parameters": [],
+        "body": { "from": "body", "mediaTypes": ["application/json"] }
+      },
+      "security": { "provider": "square", "scopes": ["ORDERS_READ"] },
+      "x-forge": { "operationId": "SearchOrders", "pointer": "#/paths/~1v2~1orders~1search/post" }
+    }
+  ]
+}

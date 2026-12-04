@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="280" viewBox="0 0 1600 280" role="img" aria-labelledby="title desc">
+  <title id="title">Authentication and delegation pipeline</title>
+  <desc id="desc">The framework separates MCP authentication, tool authorization, confirmation, grant resolution, and upstream request authentication.</desc>
+  <defs>
+    <linearGradient id="bg"><stop stop-color="#07111f"/><stop offset="1" stop-color="#101b31"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5z" fill="#59d9ff"/></marker>
+  </defs>
+  <rect width="1600" height="280" rx="30" fill="url(#bg)"/>
+  <g font-family="Inter, SF Pro Display, sans-serif">
+    <g transform="translate(55 50)">
+      <g><rect width="260" height="180" rx="26" fill="#15243a" stroke="#7867e8" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="#7867e8"/><text x="40" y="47" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">1</text><text x="28" y="92" fill="#fff" font-size="21" font-weight="700">Authenticate</text><text x="28" y="122" fill="#aabdd2" font-size="16">Who is calling?</text><text x="28" y="148" fill="#7189a5" font-size="14">MCP token + audience</text></g>
+      <g transform="translate(310)"><rect width="260" height="180" rx="26" fill="#15243a" stroke="#2f80ed" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="#2f80ed"/><text x="40" y="47" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">2</text><text x="28" y="92" fill="#fff" font-size="21" font-weight="700">Authorize</text><text x="28" y="122" fill="#aabdd2" font-size="16">May they call it?</text><text x="28" y="148" fill="#7189a5" font-size="14">tool + resource policy</text></g>
+      <g transform="translate(620)"><rect width="260" height="180" rx="26" fill="#15243a" stroke="#f48120" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="#f48120"/><text x="40" y="47" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">3</text><text x="28" y="92" fill="#fff" font-size="21" font-weight="700">Confirm</text><text x="28" y="122" fill="#aabdd2" font-size="16">Should it happen now?</text><text x="28" y="148" fill="#7189a5" font-size="14">human approval if needed</text></g>
+      <g transform="translate(930)"><rect width="260" height="180" rx="26" fill="#15243a" stroke="#33c6a6" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="#29aa90"/><text x="40" y="47" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">4</text><text x="28" y="92" fill="#fff" font-size="21" font-weight="700">Resolve grant</text><text x="28" y="122" fill="#aabdd2" font-size="16">Which account?</text><text x="28" y="148" fill="#7189a5" font-size="14">tenant + subject + resource</text></g>
+      <g transform="translate(1240)"><rect width="260" height="180" rx="26" fill="#15243a" stroke="#ffb23f" stroke-width="2"/><circle cx="40" cy="40" r="20" fill="#ff9a2f"/><text x="40" y="47" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">5</text><text x="28" y="92" fill="#fff" font-size="21" font-weight="700">Authenticate request</text><text x="28" y="122" fill="#aabdd2" font-size="16">Which credential?</text><text x="28" y="148" fill="#7189a5" font-size="14">sign the upstream call</text></g>
+      <path d="M268 90h28" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+      <path d="M578 90h28" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+      <path d="M888 90h28" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+      <path d="M1198 90h28" stroke="#59d9ff" stroke-width="4" marker-end="url(#arrow)"/>
+    </g>
+  </g>
+</svg>
