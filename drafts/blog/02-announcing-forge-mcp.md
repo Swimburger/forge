@@ -93,21 +93,11 @@ operation, preview the outbound request, and call it against local fixtures.
 
 ## Verify the target, not only the generated files
 
-Forge verifies each initialized product through the interface its users will
+Forge verifies the MCP integration through the interface its users will
 actually invoke. The upstream can be a deterministic mock API, but the target
-execution path is real.
-
-For a CLI, Forge runs a representative generated command, sends its HTTP
-request to the mock API, and validates the response against the generated
-output schema:
-
-```sh
-forge cli verify -- catalog search --query t-shirt --limit 2
-```
-
-For MCP, Forge uses the official Inspector to discover the tools and call one
-of them. The call crosses the MCP transport, executes the tool, reaches the mock
-API over HTTP, and returns a structured result:
+execution path is real. Forge uses the official Inspector to discover the tools
+and call one of them. The call crosses the MCP transport, executes the tool,
+reaches the mock API over HTTP, and returns a structured result:
 
 ```sh
 forge mcp verify
@@ -137,21 +127,16 @@ This boundary also keeps regeneration predictable: Forge replaces its own
 generated directory and does not merge code into authentication, event
 handling, or deployment files.
 
-## One API change, visible across every product
+## One API change, visible in the MCP integration
 
-The same API specs can support an MCP integration, a CLI, and documentation.
-Each product has its own configuration, but they share the source operation and
-its schemas.
-
-For example, adding an optional `location_id` filter to product search can affect
-all three surfaces. `forge diff` reports the consequence rather than showing
-only a raw file diff:
+For example, adding an optional `location_id` filter to product search changes
+the MCP surface. `forge diff` reports the consequence rather than showing only
+a raw file diff:
 
 ```text
 catalog.searchProducts changed
 
 API    Added optional `location_id` filter
-CLI    Adds `--location-id`
 MCP    Adds `location_id` to `search_products`
 ```
 
@@ -162,22 +147,6 @@ changes separately so teams can review them under the appropriate policy.
 
 Generated changes are intended to be committed. CI can rerun Forge with the
 locked version and verify that the repository contains the current result.
-
-## Run the same API through a CLI
-
-Forge is not limited to MCP. A team can initialize a CLI from the same project
-and pass arguments after `--`:
-
-```sh
-forge cli init
-forge cli run -- products search --location-id L_MAIN
-forge cli verify -- products search --location-id L_MAIN
-```
-
-The brief CLI workflow makes the shared product model visible: source parsing,
-lint findings, authentication information, and versioned API changes do not
-need to be rebuilt independently for every interface. Verification remains a
-separate, visible command even when the generated build is cached.
 
 ## Deploy the MCP application
 

@@ -38,11 +38,7 @@ cli
   .description('Generate and run the CLI product')
   .argument('[args...]', 'arguments passed to the generated CLI')
   .action(runCli);
-cli
-  .command('verify')
-  .description('Verify the generated CLI end to end')
-  .argument('[args...]', 'arguments passed to the generated CLI')
-  .action(verifyCli);
+cli.command('verify').description('Verify the generated CLI end to end').action(verifyCli);
 
 const mcp = program.command('mcp').description('Manage the generated MCP product');
 mcp.command('init').description('Initialize the MCP product').action(initializeMcp);

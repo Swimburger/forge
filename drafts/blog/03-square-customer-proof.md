@@ -66,9 +66,8 @@ When an API changes, `forge diff` reports both the source change and its effect
 on the storefront tools. Reviewers can see a renamed tool, changed schema, or
 new OAuth requirement before the integration is deployed.
 
-Square also verifies each generated target against a deterministic mock of the
-Square API. `forge cli verify` executes a real generated command and validates
-the HTTP response. `forge mcp verify` uses the official Inspector to discover a
+Square also verifies the generated MCP integration against a deterministic mock
+of the Square API. `forge mcp verify` uses the official Inspector to discover a
 tool, call it through the MCP server, reach the mock API, and validate the
 structured result. The mock keeps test data stable without shortening the
 execution path.

@@ -313,7 +313,12 @@ export async function runCli(arguments_ = []) {
   await executeCliTarget(arguments_);
 }
 
-export async function verifyCli(arguments_ = []) {
+export async function verifyCli() {
+  const state = await loadState();
+  const arguments_ = ['catalog', 'search', '--query', 't-shirt', '--limit', '2'];
+  if (state.changePrepared) {
+    arguments_.push('--location-id', 'L_MAIN');
+  }
   await executeCliTarget(arguments_, { verify: true });
 }
 
@@ -402,7 +407,7 @@ export async function showDiff() {
   process.stdout.write(`\n${success('No breaking changes detected.')}\n`);
   next([
     'forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
-    'forge cli verify -- catalog search --query t-shirt --limit 2 --location-id L_MAIN',
+    'forge cli verify',
     'forge mcp verify',
     'forge mcp deploy',
   ]);

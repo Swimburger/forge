@@ -267,7 +267,7 @@ The developer initializes the CLI product and runs it:
 ```sh
 forge cli init
 forge cli run -- catalog search --query t-shirt --limit 2
-forge cli verify -- catalog search --query t-shirt --limit 2
+forge cli verify
 ```
 
 `forge cli init` recommends `forge cli run`; the scripted terminal proceeds
@@ -281,9 +281,10 @@ message:
 Using cached CLI build 8f41c2a
 ```
 
-`forge cli verify -- ...` is then a separate, visible step. It sends the same
-generated command through the local Square mock API, checks the response against
-the generated output schema, and records the end-to-end verification result.
+`forge cli verify` is then a separate, visible step. It runs the configured
+representative checks through the local Square mock API, checks the responses
+against the generated output schemas, and records the end-to-end verification
+result.
 This is a short proof that Forge can produce, execute, and verify another
 complete product from the same sources. The demo does not tour CLI
 functionality.
@@ -355,7 +356,7 @@ No breaking changes detected.
 
 Next:
   forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
-  forge cli verify -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
+  forge cli verify
   forge mcp verify
   forge mcp deploy
 ```

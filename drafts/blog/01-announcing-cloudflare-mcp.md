@@ -128,11 +128,11 @@ capabilities OpenAPI does not.
 Read the [full Forge MCP announcement](./02-announcing-forge-mcp.md) for the
 complete workflow and support for formats beyond OpenAPI.
 
-Generation is followed by target verification. Forge runs a representative
-call through the generated MCP server or CLI and a deterministic mock API,
-validating the request mapping and structured response before the application
-is deployed. The explicit `forge mcp verify` and `forge cli verify` commands test
-the target's execution path, not only its generated files.
+Generation is followed by target verification. `forge mcp verify` runs a
+representative call through the generated MCP server and a deterministic mock
+API, validating the request mapping and structured response before the
+application is deployed. This tests the target's execution path, not only its
+generated files.
 
 ## Events need durable state
 

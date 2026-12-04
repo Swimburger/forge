@@ -69,7 +69,7 @@ forge lint --fix
 forge cli init
 forge cli run -- catalog search --query t-shirt --limit 2
 forge cli run -- catalog search --query t-shirt --limit 2
-forge cli verify -- catalog search --query t-shirt --limit 2
+forge cli verify
 forge mcp init
 forge mcp verify
 forge mcp serve --inspect
@@ -82,7 +82,7 @@ driver stops it, applies the source change, and continues:
 pnpm --dir .. prepare:diff
 forge diff
 forge cli run -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
-forge cli verify -- catalog search --query t-shirt --limit 2 --location-id L_MAIN
+forge cli verify
 forge mcp verify
 forge mcp deploy
 ```
@@ -99,7 +99,7 @@ a separate inspector website.
 
 Verification is an explicit step for each generated target:
 
-- `forge cli verify -- ...` sends an HTTP request from the generated CLI to the
+- `forge cli verify` runs the configured representative commands against the
   local Square mock API and validates the response against the generated output
   schema.
 - `forge mcp verify` uses the official Inspector to discover the MCP tools and

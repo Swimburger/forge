@@ -62,9 +62,7 @@ test('runs the complete presentation deterministically', async () => {
   assert.match(cliRunOutput, /square-storefront catalog search --query t-shirt --limit 2/);
   assert.doesNotMatch(cliRunOutput, /End-to-end verification|CLI target verified/);
   assert.match(succeeds(forge(directory, cliArguments)), /Using cached CLI build 8f41c2a/);
-  const cliVerifyOutput = succeeds(
-    forge(directory, ['cli', 'verify', '--', 'catalog', 'search', '--query', 't-shirt', '--limit', '2']),
-  );
+  const cliVerifyOutput = succeeds(forge(directory, ['cli', 'verify']));
   assert.match(cliVerifyOutput, /Local Square mock API/);
   assert.match(cliVerifyOutput, /CLI target verified end to end/);
   const mcpInitOutput = succeeds(forge(directory, ['mcp', 'init']));
@@ -97,21 +95,7 @@ test('runs the complete presentation deterministically', async () => {
   );
   assert.match(changedCliOutput, /--location-id L_MAIN/);
   assert.doesNotMatch(changedCliOutput, /CLI target verified/);
-  const changedCliVerifyOutput = succeeds(
-    forge(directory, [
-      'cli',
-      'verify',
-      '--',
-      'catalog',
-      'search',
-      '--query',
-      't-shirt',
-      '--limit',
-      '2',
-      '--location-id',
-      'L_MAIN',
-    ]),
-  );
+  const changedCliVerifyOutput = succeeds(forge(directory, ['cli', 'verify']));
   assert.match(changedCliVerifyOutput, /location_id=L_MAIN/);
   assert.match(changedCliVerifyOutput, /CLI target verified end to end/);
   assert.match(succeeds(forge(directory, ['mcp', 'verify'])), /MCP target verified end to end/);
